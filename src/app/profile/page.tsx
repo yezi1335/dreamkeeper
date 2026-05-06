@@ -14,6 +14,7 @@ import {
   Plus,
   Check,
 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
@@ -23,14 +24,13 @@ import { useCharacterStore } from "@/stores/character-store";
 import { useDreamStore } from "@/stores/dream-store";
 import {
   getXpForLevel,
+  getRankKey,
   DREAM_TYPES,
   PERSONALITY_LIST,
   EXPRESSION_LIST,
   HAIR_LIST,
   COLOR_PALETTE,
-  ITEM_CATEGORY_NAMES,
   ITEM_RARITY_COLORS,
-  ITEM_RARITY_NAMES,
   type DreamType,
   type ItemCategory,
   type Expression,
@@ -43,6 +43,7 @@ type ProfileTab = "character" | "inventory" | "edit";
 
 export default function ProfilePage() {
   const router = useRouter();
+  const { t } = useTranslation();
   const {
     character,
     inventory,
@@ -57,9 +58,9 @@ export default function ProfilePage() {
   if (!character) return null;
 
   const tabs: { id: ProfileTab; label: string; icon: typeof Star }[] = [
-    { id: "character", label: "캐릭터", icon: Star },
-    { id: "inventory", label: "인벤토리", icon: Package },
-    { id: "edit", label: "수정", icon: Pencil },
+    { id: "character", label: t("profile.tab_character"), icon: Star },
+    { id: "inventory", label: t("profile.tab_inventory"), icon: Package },
+    { id: "edit", label: t("profile.tab_edit"), icon: Pencil },
   ];
 
   return (
@@ -67,10 +68,10 @@ export default function ProfilePage() {
       {/* Header */}
       <div className="px-4 pt-12 pb-4">
         <div className="flex items-center justify-between mb-4">
-          <h1 className="text-2xl font-bold">내 캐릭터</h1>
+          <h1 className="text-2xl font-bold">{t("profile.title")}</h1>
           <button
             onClick={() => {
-              if (confirm("모든 데이터를 초기화하시겠어요?")) {
+              if (confirm(t("profile.reset_confirm"))) {
                 reset();
                 localStorage.removeItem("dreamkeeper-dreams");
                 router.push("/");
@@ -143,6 +144,7 @@ function CharacterTab({
   adventures: ReturnType<typeof useDreamStore.getState>["adventures"];
   inventory: Item[];
 }) {
+  const { t } = useTranslation();
   const xpNeeded = getXpForLevel(character.level);
   const xpPercent = Math.min((character.xp / xpNeeded) * 100, 100);
   const personalityInfo = PERSONALITY_LIST.find(
@@ -163,7 +165,6 @@ function CharacterTab({
     .filter(([, count]) => count > 0)
     .sort(([, a], [, b]) => b - a);
 
-  // Get equipped item icons
   const equippedIcons = character.equippedItemIds
     .map((id) => inventory.find((i) => i.id === id))
     .filter(Boolean) as Item[];
@@ -186,7 +187,6 @@ function CharacterTab({
 
         <h2 className="text-xl font-bold mt-4">{character.nickname}</h2>
 
-        {/* Equipped items display */}
         {equippedIcons.length > 0 && (
           <div className="flex items-center justify-center gap-1 mt-1">
             {equippedIcons.map((item) => (
@@ -199,21 +199,20 @@ function CharacterTab({
 
         <div className="flex items-center justify-center gap-2 mt-1">
           <Badge className="bg-dream-purple/20 text-dream-purple border-dream-purple/30">
-            {character.rank}
+            {t(`rank.${getRankKey(character.level)}`)}
           </Badge>
           <Badge className="bg-white/10 text-muted-foreground">
-            {personalityInfo?.icon} {personalityInfo?.name}
+            {personalityInfo?.icon} {personalityInfo ? t(`personality.${personalityInfo.id}_name`) : ""}
           </Badge>
         </div>
 
-        {/* Level */}
         <div className="mt-4 space-y-1">
           <div className="flex justify-between text-xs">
             <span className="text-muted-foreground">
-              레벨 {character.level}
+              {t("profile.level", { level: character.level })}
             </span>
             <span className="text-muted-foreground">
-              {character.xp} / {xpNeeded} XP
+              {t("profile.xp_progress", { xp: character.xp, needed: xpNeeded })}
             </span>
           </div>
           <Progress value={xpPercent} className="h-2" />
@@ -221,35 +220,35 @@ function CharacterTab({
       </motion.div>
 
       {/* Stats */}
-      <h3 className="text-sm font-bold">활동 통계</h3>
+      <h3 className="text-sm font-bold">{t("profile.activity_stats")}</h3>
       <div className="grid grid-cols-2 gap-3">
         {[
           {
             icon: Star,
             color: "text-dream-gold",
             value: dreams.length,
-            label: "기록한 꿈",
+            label: t("profile.stat_dreams"),
             delay: 0.1,
           },
           {
             icon: Swords,
             color: "text-dream-pink",
             value: totalAdventures,
-            label: "완료한 모험",
+            label: t("profile.stat_adventures"),
             delay: 0.15,
           },
           {
             icon: BookOpen,
             color: "text-dream-blue",
             value: cards.length,
-            label: "수집한 카드",
+            label: t("profile.stat_cards"),
             delay: 0.2,
           },
           {
             icon: Flame,
             color: "text-orange-400",
             value: `${successRate}%`,
-            label: "성공률",
+            label: t("profile.stat_success_rate"),
             delay: 0.25,
           },
         ].map((stat) => (
@@ -274,20 +273,20 @@ function CharacterTab({
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
         >
-          <h3 className="text-sm font-bold mb-3">꿈 유형 분포</h3>
+          <h3 className="text-sm font-bold mb-3">{t("profile.dream_type_dist")}</h3>
           <div className="glass rounded-2xl p-4 space-y-3">
             {typeStats.map(([type, count]) => {
-              const info = DREAM_TYPES.find((t) => t.id === type);
+              const info = DREAM_TYPES.find((dt) => dt.id === type);
               if (!info) return null;
               const maxCount = Math.max(...typeStats.map(([, c]) => c));
               return (
                 <div key={type} className="space-y-1">
                   <div className="flex items-center justify-between">
                     <span className="text-xs flex items-center gap-1.5">
-                      {info.emoji} {info.name}
+                      {info.emoji} {t(`dream_type.${info.id}`)}
                     </span>
                     <span className="text-xs text-muted-foreground">
-                      {count}회
+                      {count}{t("profile.times")}
                     </span>
                   </div>
                   <div className="h-1.5 bg-white/5 rounded-full overflow-hidden">
@@ -313,7 +312,7 @@ function CharacterTab({
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.35 }}
         >
-          <h3 className="text-sm font-bold mb-3">획득한 칭호</h3>
+          <h3 className="text-sm font-bold mb-3">{t("profile.earned_titles")}</h3>
           <div className="flex gap-2 flex-wrap">
             {character.titles.map((title) => (
               <Badge
@@ -344,6 +343,7 @@ function InventoryTab({
   equipItem: (id: string) => void;
   unequipItem: (id: string) => void;
 }) {
+  const { t, i18n } = useTranslation();
   const [filterCategory, setFilterCategory] = useState<ItemCategory | "all">(
     "all"
   );
@@ -374,7 +374,7 @@ function InventoryTab({
                 : "glass text-muted-foreground hover:text-foreground"
             }`}
           >
-            {cat === "all" ? "전체" : ITEM_CATEGORY_NAMES[cat]}
+            {cat === "all" ? t("profile.filter_all") : t(`item_category.${cat}`)}
           </button>
         ))}
       </div>
@@ -382,7 +382,7 @@ function InventoryTab({
       {/* Equipped slots */}
       <div>
         <p className="text-xs text-muted-foreground font-medium mb-2">
-          장착 중 ({equippedItems.length}/{maxSlots})
+          {t("profile.equipped_count", { count: equippedItems.length, max: maxSlots })}
         </p>
         <div className="grid grid-cols-3 gap-2">
           {Array.from({ length: maxSlots }).map((_, i) => {
@@ -406,14 +406,14 @@ function InventoryTab({
                       onClick={() => unequipItem(item.id)}
                       className="text-[10px] text-red-400 mt-1"
                     >
-                      해제
+                      {t("profile.unequip")}
                     </button>
                   </>
                 ) : (
                   <>
                     <Plus className="w-4 h-4 text-muted-foreground/30" />
                     <p className="text-[10px] text-muted-foreground/30 mt-1">
-                      빈 슬롯
+                      {t("profile.empty_slot")}
                     </p>
                   </>
                 )}
@@ -426,17 +426,17 @@ function InventoryTab({
       {/* Item list */}
       <div>
         <p className="text-xs text-muted-foreground font-medium mb-2">
-          보유 아이템 ({filtered.length})
+          {t("profile.inventory_count", { count: filtered.length })}
         </p>
 
         {filtered.length === 0 ? (
           <div className="glass rounded-2xl p-8 text-center">
             <p className="text-3xl mb-3">🎒</p>
             <p className="text-sm text-muted-foreground">
-              아직 보유한 아이템이 없어요
+              {t("profile.inventory_empty_title")}
             </p>
             <p className="text-xs text-muted-foreground mt-1">
-              모험을 완료하면 아이템을 획득할 수 있어요!
+              {t("profile.inventory_empty_desc")}
             </p>
           </div>
         ) : (
@@ -473,13 +473,13 @@ function InventoryTab({
                           </span>
                           {isEquipped && (
                             <Badge className="bg-dream-purple/20 text-dream-purple text-[9px] px-1.5 py-0">
-                              장착 중
+                              {t("profile.equipped")}
                             </Badge>
                           )}
                         </div>
                         <div className="flex items-center gap-2 mt-0.5">
                           <span className="text-[10px] text-muted-foreground">
-                            {ITEM_CATEGORY_NAMES[item.category]}
+                            {t(`item_category.${item.category}`)}
                           </span>
                           <span
                             className="text-[10px]"
@@ -487,14 +487,13 @@ function InventoryTab({
                               color: ITEM_RARITY_COLORS[item.rarity],
                             }}
                           >
-                            {ITEM_RARITY_NAMES[item.rarity]}
+                            {t(`item_rarity.${item.rarity}`)}
                           </span>
                         </div>
                       </div>
                     </div>
                   </button>
 
-                  {/* Expanded detail */}
                   {isExpanded && (
                     <motion.div
                       initial={{ opacity: 0, height: 0 }}
@@ -506,7 +505,7 @@ function InventoryTab({
                       </p>
                       <p className="text-[10px] text-muted-foreground">
                         획득:{" "}
-                        {new Date(item.obtainedAt).toLocaleDateString("ko-KR")}
+                        {new Date(item.obtainedAt).toLocaleDateString(i18n.language === "en" ? "en-US" : "ko-KR")}
                       </p>
                       {canEquip && (
                         <Button
@@ -518,7 +517,7 @@ function InventoryTab({
                             setExpandedItem(null);
                           }}
                         >
-                          장착하기
+                          {t("profile.equip")}
                         </Button>
                       )}
                       {isEquipped && (
@@ -532,7 +531,7 @@ function InventoryTab({
                             setExpandedItem(null);
                           }}
                         >
-                          장착 해제
+                          {t("profile.unequip_action")}
                         </Button>
                       )}
                     </motion.div>
@@ -557,6 +556,7 @@ function EditTab({
   character: NonNullable<ReturnType<typeof useCharacterStore.getState>["character"]>;
   updateCharacter: (updates: Partial<typeof character>) => void;
 }) {
+  const { t } = useTranslation();
   const [nickname, setNickname] = useState(character.nickname);
   const [expression, setExpression] = useState(character.expression);
   const [hairStyle, setHairStyle] = useState(character.hairStyle);
@@ -598,7 +598,7 @@ function EditTab({
       {/* Nickname */}
       <div>
         <p className="text-xs text-muted-foreground font-medium mb-2">
-          닉네임
+          {t("profile.edit_nickname")}
         </p>
         <Input
           value={nickname}
@@ -610,7 +610,7 @@ function EditTab({
 
       {/* Expression */}
       <div>
-        <p className="text-xs text-muted-foreground font-medium mb-2">표정</p>
+        <p className="text-xs text-muted-foreground font-medium mb-2">{t("profile.edit_expression")}</p>
         <div className="grid grid-cols-3 gap-2">
           {EXPRESSION_LIST.map((exp) => (
             <button
@@ -622,7 +622,7 @@ function EditTab({
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              {exp.name}
+              {t(`expression.${exp.id}`)}
             </button>
           ))}
         </div>
@@ -631,7 +631,7 @@ function EditTab({
       {/* Hair */}
       <div>
         <p className="text-xs text-muted-foreground font-medium mb-2">
-          머리 스타일
+          {t("profile.edit_hair")}
         </p>
         <div className="grid grid-cols-4 gap-2">
           {HAIR_LIST.map((h) => (
@@ -644,7 +644,7 @@ function EditTab({
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              {h.name}
+              {t(`hair.${h.id}`)}
             </button>
           ))}
         </div>
@@ -652,7 +652,7 @@ function EditTab({
 
       {/* Color */}
       <div>
-        <p className="text-xs text-muted-foreground font-medium mb-2">색상</p>
+        <p className="text-xs text-muted-foreground font-medium mb-2">{t("profile.edit_color")}</p>
         <div className="flex gap-2 flex-wrap">
           {COLOR_PALETTE.map((c) => (
             <button
@@ -673,8 +673,7 @@ function EditTab({
       <div className="glass rounded-xl p-3 flex items-start gap-2">
         <span className="text-sm">ℹ️</span>
         <p className="text-xs text-muted-foreground">
-          종족과 성격은 변경할 수 없습니다. 변경을 원하시면 캐릭터를 초기화해
-          주세요.
+          {t("profile.edit_locked_notice")}
         </p>
       </div>
 
@@ -692,10 +691,10 @@ function EditTab({
         {saved ? (
           <>
             <Check className="w-4 h-4 mr-2" />
-            저장 완료!
+            {t("profile.saved")}
           </>
         ) : (
-          "변경사항 저장"
+          t("profile.save_changes")
         )}
       </Button>
     </div>

@@ -4,15 +4,17 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Filter, Grid3X3, Calendar } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
 import { useDreamStore } from "@/stores/dream-store";
-import { DREAM_TYPES, RARITY_COLORS, RARITY_NAMES, type DreamType, type CardRarity } from "@/types";
+import { DREAM_TYPES, RARITY_COLORS, type DreamType, type CardRarity } from "@/types";
 import { BottomNav } from "@/components/layout/bottom-nav";
 
 type ViewMode = "grid" | "timeline";
 
 export default function CodexPage() {
   const router = useRouter();
+  const { t, i18n } = useTranslation();
   const { cards } = useDreamStore();
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
   const [filterType, setFilterType] = useState<DreamType | "all">("all");
@@ -35,9 +37,9 @@ export default function CodexPage() {
     <div className="min-h-screen pb-24">
       {/* Header */}
       <div className="px-4 pt-12 pb-4">
-        <h1 className="text-2xl font-bold">꿈 도감</h1>
+        <h1 className="text-2xl font-bold">{t("codex.title")}</h1>
         <p className="text-sm text-muted-foreground mt-1">
-          수집한 꿈 카드 {stats.total}장
+          {t("codex.collected", { count: stats.total })}
         </p>
 
         {/* Stats */}
@@ -49,7 +51,7 @@ export default function CodexPage() {
                 style={{ backgroundColor: RARITY_COLORS[r] }}
               />
               <span className="text-xs">
-                {RARITY_NAMES[r]} {stats[r]}
+                {t(`codex.rarity_${r}`)} {stats[r]}
               </span>
             </div>
           ))}
@@ -84,10 +86,10 @@ export default function CodexPage() {
           onChange={(e) => setFilterType(e.target.value as DreamType | "all")}
           className="glass rounded-xl px-3 py-2 text-xs bg-transparent border-none outline-none"
         >
-          <option value="all">모든 유형</option>
-          {DREAM_TYPES.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.emoji} {t.name}
+          <option value="all">{t("codex.all_types")}</option>
+          {DREAM_TYPES.map((dt) => (
+            <option key={dt.id} value={dt.id}>
+              {dt.emoji} {t(`dream_type.${dt.id}`)}
             </option>
           ))}
         </select>
@@ -98,10 +100,10 @@ export default function CodexPage() {
           onChange={(e) => setFilterRarity(e.target.value as CardRarity | "all")}
           className="glass rounded-xl px-3 py-2 text-xs bg-transparent border-none outline-none"
         >
-          <option value="all">모든 희귀도</option>
-          <option value="common">일반</option>
-          <option value="rare">희귀</option>
-          <option value="legendary">전설</option>
+          <option value="all">{t("codex.all_rarity")}</option>
+          <option value="common">{t("codex.rarity_common")}</option>
+          <option value="rare">{t("codex.rarity_rare")}</option>
+          <option value="legendary">{t("codex.rarity_legendary")}</option>
         </select>
       </div>
 
@@ -110,15 +112,15 @@ export default function CodexPage() {
         {filtered.length === 0 ? (
           <div className="text-center py-16">
             <p className="text-4xl mb-4">📚</p>
-            <p className="text-sm text-muted-foreground">아직 수집된 카드가 없어요</p>
+            <p className="text-sm text-muted-foreground">{t("codex.empty_title")}</p>
             <p className="text-xs text-muted-foreground mt-1">
-              꿈을 기록하고 모험을 완료하면 카드가 생겨요!
+              {t("codex.empty_desc")}
             </p>
           </div>
         ) : viewMode === "grid" ? (
           <div className="grid grid-cols-2 gap-3">
             {filtered.map((card, i) => {
-              const typeInfo = DREAM_TYPES.find((t) => t.id === card.dreamType);
+              const typeInfo = DREAM_TYPES.find((dt) => dt.id === card.dreamType);
               return (
                 <motion.div
                   key={card.id}
@@ -128,12 +130,10 @@ export default function CodexPage() {
                   className="relative rounded-2xl overflow-hidden dream-card-glow cursor-pointer hover:scale-[1.02] transition-transform"
                   onClick={() => router.push(`/dream/${card.dreamId}`)}
                 >
-                  {/* Card background */}
                   <div
                     className="aspect-[3/4] p-4 flex flex-col justify-between"
                     style={{ background: card.backgroundGradient }}
                   >
-                    {/* Rarity indicator */}
                     <div className="flex justify-between items-start">
                       <span className="text-2xl">{typeInfo?.emoji}</span>
                       <div
@@ -145,7 +145,6 @@ export default function CodexPage() {
                       />
                     </div>
 
-                    {/* Card content */}
                     <div>
                       <h3 className="text-sm font-bold text-white leading-tight mb-1">
                         {card.title}
@@ -162,19 +161,18 @@ export default function CodexPage() {
                       </div>
                       <div className="flex items-center justify-between mt-2">
                         <span className="text-[9px] text-white/60">
-                          {new Date(card.createdAt).toLocaleDateString("ko-KR")}
+                          {new Date(card.createdAt).toLocaleDateString(i18n.language === "en" ? "en-US" : "ko-KR")}
                         </span>
                         <span
                           className="text-[9px] font-medium"
                           style={{ color: RARITY_COLORS[card.rarity] }}
                         >
-                          {RARITY_NAMES[card.rarity]}
+                          {t(`item_rarity.${card.rarity}`)}
                         </span>
                       </div>
                     </div>
                   </div>
 
-                  {/* Shimmer for legendary */}
                   {card.rarity === "legendary" && (
                     <div className="absolute inset-0 shimmer pointer-events-none" />
                   )}
@@ -183,10 +181,9 @@ export default function CodexPage() {
             })}
           </div>
         ) : (
-          // Timeline view
           <div className="space-y-3">
             {filtered.map((card, i) => {
-              const typeInfo = DREAM_TYPES.find((t) => t.id === card.dreamType);
+              const typeInfo = DREAM_TYPES.find((dt) => dt.id === card.dreamType);
               return (
                 <motion.button
                   key={card.id}
@@ -213,7 +210,7 @@ export default function CodexPage() {
                       />
                     </div>
                     <p className="text-[10px] text-muted-foreground">
-                      {new Date(card.createdAt).toLocaleDateString("ko-KR")} ·{" "}
+                      {new Date(card.createdAt).toLocaleDateString(i18n.language === "en" ? "en-US" : "ko-KR")} ·{" "}
                       {card.emotionTags.slice(0, 2).join(", ")}
                     </p>
                   </div>

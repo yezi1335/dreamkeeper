@@ -6,7 +6,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(req: NextRequest) {
   try {
-    const { content } = await req.json();
+    const { content, language = "ko" } = await req.json();
 
     if (!content || typeof content !== "string" || content.trim().length < 10) {
       return NextResponse.json(
@@ -50,7 +50,7 @@ JSON만 응답하세요. 다른 텍스트를 포함하지 마세요.`,
 
     // Fallback: mock analysis (imported dynamically to keep bundle small)
     const { mockAnalyzeDream } = await import("@/lib/ai/analyze-dream");
-    const analysis = mockAnalyzeDream(content);
+    const analysis = mockAnalyzeDream(content, language);
 
     return NextResponse.json(analysis);
   } catch (error) {

@@ -14,6 +14,7 @@ import {
   AlertTriangle,
   ChevronDown,
 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
@@ -22,18 +23,10 @@ import { DREAM_TYPES } from "@/types";
 import type { Adventure, AdventureResult } from "@/types";
 import { BottomNav } from "@/components/layout/bottom-nav";
 
-const RESULT_META: Record<
-  AdventureResult,
-  { label: string; icon: typeof Trophy; color: string }
-> = {
-  success: { label: "성공", icon: Trophy, color: "text-dream-gold" },
-  partial: { label: "부분 성공", icon: AlertTriangle, color: "text-yellow-400" },
-  fail: { label: "실패", icon: Skull, color: "text-red-400" },
-};
-
 export default function DreamDetailPage() {
   const params = useParams();
   const router = useRouter();
+  const { t, i18n } = useTranslation();
   const { getDream, getAdventuresByDreamId } = useDreamStore();
   const dream = getDream(params.id as string);
 
@@ -42,16 +35,25 @@ export default function DreamDetailPage() {
   );
   const [replayDropdownOpen, setReplayDropdownOpen] = useState(false);
 
+  const RESULT_META: Record<
+    AdventureResult,
+    { label: string; icon: typeof Trophy; color: string }
+  > = {
+    success: { label: t("dream_detail.success"), icon: Trophy, color: "text-dream-gold" },
+    partial: { label: t("dream_detail.partial"), icon: AlertTriangle, color: "text-yellow-400" },
+    fail: { label: t("dream_detail.fail"), icon: Skull, color: "text-red-400" },
+  };
+
   if (!dream) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <p className="text-muted-foreground">꿈을 찾을 수 없습니다</p>
+        <p className="text-muted-foreground">{t("dream_detail.not_found")}</p>
       </div>
     );
   }
 
   const analysis = dream.analysis;
-  const typeInfo = DREAM_TYPES.find((t) => t.id === analysis?.dreamType);
+  const typeInfo = DREAM_TYPES.find((dt) => dt.id === analysis?.dreamType);
   const adventures = getAdventuresByDreamId(dream.id);
   const hasMultipleEndings = adventures.length >= 2;
   const latestAdventure = adventures[0];
@@ -79,7 +81,7 @@ export default function DreamDetailPage() {
           className="flex items-center gap-1 text-sm text-muted-foreground mb-4"
         >
           <ArrowLeft className="w-4 h-4" />
-          돌아가기
+          {t("dream_detail.back")}
         </button>
 
         <motion.div
@@ -89,11 +91,11 @@ export default function DreamDetailPage() {
           <div className="flex items-center gap-3 mb-2">
             {typeInfo && <span className="text-2xl">{typeInfo.emoji}</span>}
             <h1 className="text-xl font-bold">
-              {analysis?.title || "분석 중..."}
+              {analysis?.title || t("dream_detail.analyzing")}
             </h1>
           </div>
           <p className="text-xs text-muted-foreground">
-            {new Date(dream.recordedAt).toLocaleDateString("ko-KR", {
+            {new Date(dream.recordedAt).toLocaleDateString(i18n.language === "en" ? "en-US" : "ko-KR", {
               year: "numeric",
               month: "long",
               day: "numeric",
@@ -115,7 +117,7 @@ export default function DreamDetailPage() {
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              분석
+              {t("dream_detail.analysis")}
             </button>
             <button
               onClick={() => setActiveTab("endings")}
@@ -125,7 +127,7 @@ export default function DreamDetailPage() {
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              엔딩 모음 ({adventures.length})
+              {t("dream_detail.ending_collection", { count: adventures.length })}
             </button>
           </div>
         </div>
@@ -143,7 +145,7 @@ export default function DreamDetailPage() {
               className="glass rounded-2xl p-4"
             >
               <p className="text-xs text-muted-foreground mb-2 font-medium">
-                기록한 내용
+                {t("dream_detail.recorded_content")}
               </p>
               <p className="text-sm leading-relaxed">{dream.content}</p>
             </motion.div>
@@ -158,7 +160,7 @@ export default function DreamDetailPage() {
                   className="glass rounded-2xl p-4"
                 >
                   <p className="text-xs text-muted-foreground mb-2 font-medium">
-                    꿈 유형
+                    {t("dream_detail.dream_type")}
                   </p>
                   <div className="flex items-center gap-2">
                     <div
@@ -170,7 +172,7 @@ export default function DreamDetailPage() {
                       <span>{typeInfo?.emoji}</span>
                     </div>
                     <span className="text-sm font-medium">
-                      {typeInfo?.name}
+                      {analysis ? t(`dream_type.${analysis.dreamType}`) : ""}
                     </span>
                   </div>
                 </motion.div>
@@ -183,7 +185,7 @@ export default function DreamDetailPage() {
                   className="glass rounded-2xl p-4"
                 >
                   <p className="text-xs text-muted-foreground mb-2 font-medium">
-                    키워드
+                    {t("dream_detail.keywords")}
                   </p>
                   <div className="flex gap-2 flex-wrap">
                     {analysis.keywords.map((kw) => (
@@ -205,7 +207,7 @@ export default function DreamDetailPage() {
                   className="glass rounded-2xl p-4"
                 >
                   <p className="text-xs text-muted-foreground mb-3 font-medium">
-                    감정 분석
+                    {t("dream_detail.emotion_analysis")}
                   </p>
                   <div className="space-y-3">
                     {analysis.emotions.map((em) => (
@@ -232,7 +234,7 @@ export default function DreamDetailPage() {
                   <div className="flex items-center gap-2 mb-2">
                     <Sparkles className="w-4 h-4 text-dream-purple" />
                     <p className="text-xs text-muted-foreground font-medium">
-                      AI 해석
+                      {t("dream_detail.ai_interpretation")}
                     </p>
                   </div>
                   <p className="text-sm leading-relaxed">
@@ -255,7 +257,7 @@ export default function DreamDetailPage() {
                       }
                     >
                       <Swords className="w-5 h-5 mr-2" />
-                      꿈 속으로 들어가기
+                      {t("dream_detail.enter_dream")}
                     </Button>
                   </motion.div>
                 )}
@@ -268,11 +270,11 @@ export default function DreamDetailPage() {
                     className="glass rounded-2xl p-4 space-y-3"
                   >
                     <p className="text-sm font-medium text-green-400 text-center">
-                      모험 완료! ({adventures.length}회)
+                      {t("dream_detail.adventure_complete", { count: adventures.length })}
                     </p>
 
                     <div className="flex gap-2">
-                      {/* Replay button — single adventure: direct, multiple: dropdown */}
+                      {/* Replay button */}
                       <div className="relative flex-1">
                         <Button
                           variant="ghost"
@@ -288,13 +290,12 @@ export default function DreamDetailPage() {
                           }}
                         >
                           <Eye className="w-4 h-4 mr-1" />
-                          다시보기
+                          {t("dream_detail.replay")}
                           {adventures.length > 1 && (
                             <ChevronDown className="w-3 h-3 ml-1" />
                           )}
                         </Button>
 
-                        {/* Dropdown for multiple adventures */}
                         {replayDropdownOpen && adventures.length > 1 && (
                           <div className="absolute top-full left-0 right-0 mt-1 z-20 glass-strong rounded-xl overflow-hidden">
                             {adventures.map((adv, i) => {
@@ -317,8 +318,7 @@ export default function DreamDetailPage() {
                                     className={`w-3.5 h-3.5 ${meta?.color || ""}`}
                                   />
                                   <span className="text-xs">
-                                    {adventures.length - i}회차 —{" "}
-                                    {meta?.label || "진행 중"}
+                                    {t("dream_detail.run_result", { run: adventures.length - i, result: meta?.label || "진행 중" })}
                                   </span>
                                 </button>
                               );
@@ -335,7 +335,7 @@ export default function DreamDetailPage() {
                         }
                       >
                         <Play className="w-4 h-4 mr-1" />
-                        새로 모험하기
+                        {t("dream_detail.new_adventure")}
                       </Button>
                     </div>
                   </motion.div>
@@ -365,13 +365,12 @@ export default function DreamDetailPage() {
                     <div className="flex items-center gap-2">
                       <Icon className={`w-5 h-5 ${meta?.color || ""}`} />
                       <span className="text-sm font-medium">
-                        {adventures.length - i}회차 — {meta?.label || "진행 중"}{" "}
-                        엔딩
+                        {t("dream_detail.ending_label", { run: adventures.length - i, result: meta?.label || "진행 중" })}
                       </span>
                     </div>
                     {adv.completedAt && (
                       <span className="text-[10px] text-muted-foreground">
-                        {new Date(adv.completedAt).toLocaleDateString("ko-KR", {
+                        {new Date(adv.completedAt).toLocaleDateString(i18n.language === "en" ? "en-US" : "ko-KR", {
                           month: "short",
                           day: "numeric",
                         })}
@@ -381,16 +380,16 @@ export default function DreamDetailPage() {
 
                   {summary && (
                     <p className="text-xs text-muted-foreground leading-relaxed">
-                      선택: {summary}
+                      {t("dream_detail.choice_summary", { summary })}
                     </p>
                   )}
 
                   {adv.rewards && (
                     <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                      <span>+{adv.rewards.xp} XP</span>
+                      <span>{t("dream_detail.xp_gain", { xp: adv.rewards.xp })}</span>
                       {adv.rewards.items.length > 0 && (
                         <span>
-                          아이템 {adv.rewards.items.length}개
+                          {t("dream_detail.item_count", { count: adv.rewards.items.length })}
                         </span>
                       )}
                       {adv.rewards.title && (
@@ -412,7 +411,7 @@ export default function DreamDetailPage() {
                     }
                   >
                     <Eye className="w-3.5 h-3.5 mr-1" />
-                    다시보기
+                    {t("dream_detail.replay")}
                   </Button>
                 </motion.div>
               );
@@ -425,7 +424,7 @@ export default function DreamDetailPage() {
               onClick={() => router.push(`/dream/${dream.id}/adventure`)}
             >
               <Play className="w-4 h-4 mr-2" />
-              새로 모험하기
+              {t("dream_detail.new_adventure")}
             </Button>
           </div>
         )}

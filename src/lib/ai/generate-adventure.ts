@@ -6,6 +6,7 @@ import type {
   AdventureChoice,
   AdventureResult,
   Item,
+  ItemTemplate,
 } from "@/types";
 import { ITEM_POOL } from "@/types";
 
@@ -21,6 +22,13 @@ const PERSONALITY_TONES: Record<Personality, { prefix: string; style: string }> 
   cautious: { prefix: "신중하게", style: "관찰적이고 분석적인" },
   curious: { prefix: "호기심 가득", style: "탐험적이고 발견하는" },
   emotional: { prefix: "감성적으로", style: "공감하고 교감하는" },
+};
+
+const PERSONALITY_TONES_EN: Record<Personality, { prefix: string; style: string }> = {
+  brave: { prefix: "bravely", style: "combative and challenging" },
+  cautious: { prefix: "carefully", style: "observant and analytical" },
+  curious: { prefix: "curiously", style: "exploratory and discovering" },
+  emotional: { prefix: "empathetically", style: "compassionate and connecting" },
 };
 
 // --- Narrative templates per dream type ---
@@ -329,27 +337,357 @@ const NARRATIVES: Record<DreamType, NarrativeArc> = {
   },
 };
 
+// ============================================================
+// English Narrative Templates
+// ============================================================
+
+const NARRATIVES_EN: Record<DreamType, NarrativeArc> = {
+  horror: {
+    scenes: [
+      `You open your eyes and find yourself standing in the heart of {world}.\n\n{mood} energy permeates the air, and {el0} is barely visible in the darkness. An unidentifiable sound echoes from somewhere, and a chill creeps up your spine.\n\nYour guardian {tone} stares into the darkness. The presence of {kw0} grows stronger by the moment.`,
+      `Deeper into the darkness, {el1} blocks the path ahead.\n\nSuddenly, {conflict}. Your heart pounds furiously. {emotion} washes over your body as shadows of {kw1} slither along the walls.\n\nSomething is approaching from behind.`,
+      `There is nowhere to run!\n\n{kw0} and {kw1} twist together into a towering shape that bars your way. {conflict}. Terror reaches its peak.\n\nBut on closer inspection, this entity is an incarnation of {kw2}, born from your own dream. You must face it.`,
+      `The final moment has arrived.\n\nAt the core of {world}, {el0} and {el1} swirl together as the source of all fear reveals itself. You stand face to face with the true nature of this nightmare that began with {kw0}.\n\nHow will you end this?`,
+    ],
+    choices: [
+      [
+        { text: "Stride boldly into the darkness", personality: "brave" },
+        { text: "Track the source of the sound and move cautiously", personality: "cautious" },
+        { text: "Follow the sound, curious about what lurks within", personality: "curious" },
+      ],
+      [
+        { text: "Turn and shout defiance at the threat", personality: "brave" },
+        { text: "Hold your breath and find a place to hide", personality: "cautious" },
+        { text: "Speak to the shadow \u2014 what are you?", personality: "emotional" },
+      ],
+      [
+        { text: "Overcome the fear and charge head-on", personality: "brave" },
+        { text: "Analyze the patterns of terror for a weakness", personality: "cautious" },
+        { text: "Reach out to the source of fear to understand it", personality: "emotional" },
+      ],
+      [
+        { text: "Gather every ounce of courage and shatter the source of fear", personality: "brave" },
+        { text: "Recognize this is a dream and confront the fear directly", personality: "emotional" },
+        { text: "Exploit the hidden weakness in the pattern of terror", personality: "cautious" },
+      ],
+    ],
+    endings: {
+      success: `You faced the fear head-on and conquered it.\n\nThe darkness of {world} lifts as the shadow of {kw0} transforms into light. The terror is gone, and in its place a crystal of courage remains.\n\n"Peace comes to those who triumph over fear."\n\n\u{1F31F} Adventure Complete!`,
+      partial: `You escaped the fear, but did not fully overcome it.\n\nParts of {world} still lie cloaked in shadow, yet you survived. The memory of {kw0} lingers, faint but present.\n\n"Facing your fear at all takes great courage."\n\n\u2B50 Partial Success`,
+      fail: `The fear was too overwhelming.\n\nThe darkness of {world} nearly swallows you, but at the last moment you awaken from the dream. Only the memory of {kw0} remains, along with a cold sweat.\n\n"Return next time with a stronger heart."\n\n\u{1F4AB} Try Again Next Time!`,
+    },
+  },
+
+  aquatic: {
+    scenes: [
+      `You open your eyes and find yourself floating on the surface of {world}.\n\n{mood} waves ripple gently, and far below, {el0} glimmers with a faint light. The scent of {kw0} drifts on the ocean breeze.\n\nYour guardian {tone} gazes down into the deep.`,
+      `You slip beneath the surface, and the world transforms entirely.\n\n{el1} circles around you as {kw1} drifts along the current. {emotion} envelops you, and the song of the deep reaches your ears.\n\nThen suddenly, {conflict}.`,
+      `The current is pulling you into the depths!\n\n{kw0} and {kw2} radiate light within the vortex. A guardian of the deep appears, blocking your path.\n\nYou cannot tell whether this being is friend or foe. {conflict} intensifies.`,
+      `You have reached the deepest point of the abyss.\n\nAt the heart of {world}, {el0} and {el1} merge to form a colossal coral of light. The secret of this ocean, born from {kw0}, unfolds before your eyes.\n\nThe moment of final choice is here.`,
+    ],
+    choices: [
+      [
+        { text: "Dive boldly into the deep", personality: "brave" },
+        { text: "Observe the currents and find a safe route", personality: "cautious" },
+        { text: "Follow the glowing light out of curiosity", personality: "curious" },
+      ],
+      [
+        { text: "Swim powerfully against the current", personality: "brave" },
+        { text: "Use the current's direction to navigate around", personality: "cautious" },
+        { text: "Listen to the song of the deep and connect with it", personality: "emotional" },
+      ],
+      [
+        { text: "Approach the guardian with courage", personality: "brave" },
+        { text: "Study the guardian's behavior patterns", personality: "cautious" },
+        { text: "Signal peaceful intent to the guardian", personality: "emotional" },
+      ],
+      [
+        { text: "Reach out and touch the coral of light directly", personality: "brave" },
+        { text: "Accept the ocean's secret with quiet understanding", personality: "emotional" },
+        { text: "Analyze the coral's structure to unlock the secret", personality: "cautious" },
+      ],
+    ],
+    endings: {
+      success: `The ocean has accepted you.\n\nFrom the depths of {world}, warm light embraces you as the secret of {kw0} is etched into your heart. The waves carry you gently back to the surface.\n\n"Carry the ocean's memory with you. You are a friend of the deep."\n\n\u{1F31F} Adventure Complete!`,
+      partial: `You understood only part of the ocean's mystery.\n\nYou returned from {world}, but the meaning of {kw0} remains only partially revealed. Still, the tranquility of the deep lingers in your heart.\n\n"The ocean is always waiting."\n\n\u2B50 Partial Success`,
+      fail: `The current was too strong.\n\nSwept away from the depths of {world}, you surface once more. The secret of {kw0} remains unsolved, but the ocean's calm stays with you.\n\n"Next time, you will reach deeper."\n\n\u{1F4AB} Try Again Next Time!`,
+    },
+  },
+
+  flight: {
+    scenes: [
+      `You open your eyes and find yourself standing atop {world}.\n\n{mood} wind sweeps toward you, and an endless sky stretches below your feet. {el0} is visible between the clouds as the essence of {kw0} flutters behind you like wings.\n\nYour guardian {tone} looks up at the sky.`,
+      `You soar skyward, flying above the clouds.\n\n{el1} appears in the distance as {kw1} drifts past on the wind. {emotion} fills your chest, and a rush of freedom washes over you.\n\nBut up ahead, {conflict}.`,
+      `The wind shifts violently!\n\n{conflict}. A sudden change in the air currents nearly throws you off balance. {kw0} and {kw2} spiral within the storm.\n\nA mysterious beam of light breaks through the clouds. Could the answer lie there?`,
+      `You have reached the eye of the storm.\n\nAt the highest point of {world}, {el0} and {el1} spread wings of light. The meaning of this sky, which began with {kw0}, finally reveals itself.\n\nThe final flight begins.`,
+    ],
+    choices: [
+      [
+        { text: "Leap fearlessly from the cliff and take flight", personality: "brave" },
+        { text: "Check the wind direction and glide safely", personality: "cautious" },
+        { text: "Explore toward the gleaming break in the clouds", personality: "curious" },
+      ],
+      [
+        { text: "Fly straight through the storm toward the destination", personality: "brave" },
+        { text: "Ride the air currents for efficient travel", personality: "cautious" },
+        { text: "Listen to the song of the wind and connect with it", personality: "emotional" },
+      ],
+      [
+        { text: "Charge directly through the storm", personality: "brave" },
+        { text: "Find the storm's weak point and navigate around it", personality: "cautious" },
+        { text: "Fly instinctively toward the beam of light", personality: "curious" },
+      ],
+      [
+        { text: "Pour all your strength into soaring as high as possible", personality: "brave" },
+        { text: "Feel the sky's meaning in your heart and accept it", personality: "emotional" },
+        { text: "Read the pattern of the wings of light and synchronize", personality: "cautious" },
+      ],
+    ],
+    endings: {
+      success: `You have reached the edge of the sky.\n\nAt the highest point of {world}, the wind whispers your name. The freedom of {kw0} becomes your wings, forever with you.\n\n"The sky has no limits. Neither do your wings."\n\n\u{1F31F} Adventure Complete!`,
+      partial: `You flew high, but could not reach the very top.\n\nYou touch down softly on the mid-slopes of {world}. The wind of {kw0} still pushes at your back.\n\n"Next time, you will fly even higher."\n\n\u2B50 Partial Success`,
+      fail: `The wind was too fierce.\n\nBlown away from {world}, you land on a soft cloud. Your wings rest for now, but the sky of {kw0} always awaits your return.\n\n"Resting is also part of flight."\n\n\u{1F4AB} Try Again Next Time!`,
+    },
+  },
+
+  cosmic: {
+    scenes: [
+      `You open your eyes and find yourself floating in the midst of {world}.\n\n{mood} light sparkles in every direction as {el0} rotates slowly in zero gravity. The energy of {kw0} shines like a star, orbiting around you.\n\nYour guardian {tone} gazes at the stars.`,
+      `Crossing through the nebula, you venture deeper into space.\n\n{el1} draws closer as the energy of {kw1} pulses toward you in waves. {emotion} blends with the silence of the cosmos.\n\nThen, {conflict}.`,
+      `Spacetime begins to warp!\n\n{conflict}. {kw0} and {kw2} blaze with light at the boundary between dimensions. As the laws of the universe fracture, an ancient message echoes through the void.\n\nHow will you respond to this message?`,
+      `You have reached the center of the universe.\n\nAt the deepest point of {world}, {el0} and {el1} merge into a single star, unveiling the secret of the cosmos. You stand at the end of this journey that began with {kw0}.\n\nThis is the choice of eternity.`,
+    ],
+    choices: [
+      [
+        { text: "Rocket straight toward the starlight", personality: "brave" },
+        { text: "Observe the arrangement of stars and calculate a course", personality: "cautious" },
+        { text: "Follow the most mysterious light to explore", personality: "curious" },
+      ],
+      [
+        { text: "Push forward against the energy waves", personality: "brave" },
+        { text: "Analyze the frequency of the waves and adapt", personality: "cautious" },
+        { text: "Listen to your inner voice within the cosmic silence", personality: "emotional" },
+      ],
+      [
+        { text: "Break through the dimensional boundary and press on", personality: "brave" },
+        { text: "Attempt to decode the pattern of the message", personality: "cautious" },
+        { text: "Open your heart to the ancient message and respond", personality: "emotional" },
+      ],
+      [
+        { text: "Surge toward the heart of the universe with everything you have", personality: "brave" },
+        { text: "Commune with the cosmic secret and become one with it", personality: "emotional" },
+        { text: "Analyze the star's structure to unravel the secret", personality: "cautious" },
+      ],
+    ],
+    endings: {
+      success: `The universe has opened its secrets to you.\n\nAt the center of {world}, starlight is engraved upon your memory. The meaning of {kw0} unfolds across your mind like a galaxy.\n\n"The universe is part of you, and you are part of the universe."\n\n\u{1F31F} Adventure Complete!`,
+      partial: `You understood part of the cosmos, but the whole remains beyond reach.\n\nReturning from {world}, the light of {kw0} still lingers in your memory.\n\n"The stars give their answers to those who are patient."\n\n\u2B50 Partial Success`,
+      fail: `The power of the cosmos was too vast.\n\nPushed to the edge of {world}, the starlight still illuminates your path. The riddle of {kw0} awaits your next voyage.\n\n"The universe does not rush."\n\n\u{1F4AB} Try Again Next Time!`,
+    },
+  },
+
+  slice_of_life: {
+    scenes: [
+      `You open your eyes and find yourself sitting in {world}.\n\nIn a {mood} atmosphere, {el0} catches your eye. A familiar scent of {kw0} drifts from somewhere. It feels warm yet strangely unfamiliar.\n\nYour guardian {tone} surveys the surroundings.`,
+      `You are walking down a street that feels both familiar and foreign.\n\n{el1} is visible across the way, and a scene reminiscent of {kw1} flashes before you. {emotion} tugs gently at your heart.\n\nThen, {conflict}.`,
+      `Something unexpected unfolds!\n\n{conflict}. Memories of {kw0} and {kw2} blur together, leaving you disoriented.\n\nYet you sense the warm gazes of the people around you. How will you navigate this moment?`,
+      `Everything converges into a single moment.\n\nIn the center of {world}, {el0} and {el1} blend together, stirring a precious memory you had forgotten. It is time to realize the true meaning of {kw0}.`,
+    ],
+    choices: [
+      [
+        { text: "Trust the familiar feeling and follow the path", personality: "brave" },
+        { text: "Look around slowly and search for clues", personality: "cautious" },
+        { text: "Follow the sounds coming from an unfamiliar alley", personality: "curious" },
+      ],
+      [
+        { text: "Run toward the scene from your memory", personality: "brave" },
+        { text: "Calmly retrace the fleeting memory", personality: "cautious" },
+        { text: "Let yourself sink into the memory with honest emotion", personality: "emotional" },
+      ],
+      [
+        { text: "Take charge confidently and resolve the situation", personality: "brave" },
+        { text: "Untangle the situation step by step", personality: "cautious" },
+        { text: "Ask the people around you for help with genuine sincerity", personality: "emotional" },
+      ],
+      [
+        { text: "Rush toward the precious memory", personality: "brave" },
+        { text: "Accept the meaning of the memory deep in your heart", personality: "emotional" },
+        { text: "Piece the fragments of memory together logically", personality: "cautious" },
+      ],
+    ],
+    endings: {
+      success: `You have reclaimed something precious you had forgotten.\n\nYour time in {world} concludes in warm light. The memory of {kw0} remains in your heart like a gift.\n\n"Never forget the preciousness of everyday life."\n\n\u{1F31F} Adventure Complete!`,
+      partial: `You recalled part of the memory, but it is not complete.\n\nThe scenery of {world} slowly fades, yet the warmth of {kw0} lingers in your heart.\n\n"Memories always find their way back."\n\n\u2B50 Partial Success`,
+      fail: `The memories scattered like mist.\n\nYou returned from {world}, but the exact image of {kw0} eludes you. Still, the warmth you felt remains.\n\n"You will meet again next time."\n\n\u{1F4AB} Try Again Next Time!`,
+    },
+  },
+
+  mystery: {
+    scenes: [
+      `You open your eyes and find yourself at the entrance of {world}.\n\nA {mood} atmosphere hangs in the air, and {el0} lies positioned suspiciously. A clue connected to {kw0} is hidden here somewhere.\n\nYour guardian {tone} examines the traces nearby.`,
+      `You have discovered the first clue.\n\nA marking related to {kw1} is found at {el1}. {emotion} surges within you, but you must remain rational.\n\nHowever, {conflict}. You must act before the clue vanishes.`,
+      `The riddle deepens!\n\nThe clues of {kw0}, {kw1}, and {kw2} begin to connect with each other. {conflict} lies at the heart of the entire puzzle.\n\nSomeone is trying to conceal this secret. You must press toward the truth.`,
+      `All clues point to a single answer.\n\nIn the deepest chamber of {world}, {el0} and {el1} form the final puzzle. The true secret of {kw0} is about to be revealed.\n\nHow will you use the last clue?`,
+    ],
+    choices: [
+      [
+        { text: "Trust your instincts and investigate the most suspicious spot", personality: "brave" },
+        { text: "Systematically collect and analyze every trace", personality: "cautious" },
+        { text: "Search for what seems like a hidden passage", personality: "curious" },
+      ],
+      [
+        { text: "No time to waste \u2014 seize the clue immediately", personality: "brave" },
+        { text: "Verify the authenticity of the clue first", personality: "cautious" },
+        { text: "Focus on the emotions the clue evokes", personality: "emotional" },
+      ],
+      [
+        { text: "Track down whoever is hiding the secret", personality: "brave" },
+        { text: "Logically deduce the connections between the clues", personality: "cautious" },
+        { text: "Fill in the gaps of the puzzle with intuition", personality: "curious" },
+      ],
+      [
+        { text: "Force the puzzle to completion", personality: "brave" },
+        { text: "Feel and understand the secret's meaning with your heart", personality: "emotional" },
+        { text: "Derive the final answer through logical reasoning", personality: "cautious" },
+      ],
+    ],
+    endings: {
+      success: `The mystery is solved!\n\nThe secret of {world} is revealed, and the true meaning of {kw0} comes to light. Every clue completes a single story.\n\n"Truth reveals itself to those who seek it."\n\n\u{1F31F} Adventure Complete!`,
+      partial: `Some riddles were solved, but missing pieces remain.\n\nYou uncovered part of {world}'s secret. The clue of {kw0} will be the key to your next investigation.\n\n"Every riddle has an answer."\n\n\u2B50 Partial Success`,
+      fail: `The clues have vanished.\n\nThe secret of {world} is buried in darkness once more. But the memory of {kw0} remains as a thread to follow.\n\n"Riddles wait for the patient."\n\n\u{1F4AB} Try Again Next Time!`,
+    },
+  },
+
+  adventure: {
+    scenes: [
+      `You open your eyes and find yourself at the entrance of {world}.\n\nA {mood} energy makes your heart race as {el0} stands imposingly ahead. The power of {kw0} stirs a battle spirit within you.\n\nYour guardian {tone} raises a weapon.`,
+      `Past the first barrier, you push deeper in.\n\nYou reach a zone guarded by {el1}. Traces of {kw1} are scattered everywhere, and {emotion} awakens your fighting instincts.\n\nThen, {conflict}!`,
+      `A formidable foe appears!\n\nA being wielding the power of {kw0} and {kw2} blocks your path. {conflict}. The outcome of this battle will decide the fate of your adventure.\n\nEverything you have experienced is put to the test.`,
+      `You face the final boss.\n\nIn the deepest reaches of {world}, an ultimate entity that has absorbed the power of both {el0} and {el1} awaits. This is the last battle of the adventure that began with {kw0}.\n\nIt is time to give it everything!`,
+    ],
+    choices: [
+      [
+        { text: "Charge head-on with a battle cry", personality: "brave" },
+        { text: "Assess the terrain and form a strategy", personality: "cautious" },
+        { text: "Flank the enemy through a hidden path", personality: "curious" },
+      ],
+      [
+        { text: "Strike the enemy first", personality: "brave" },
+        { text: "Observe the enemy's attack patterns and counter", personality: "cautious" },
+        { text: "Attempt to communicate with the enemy to understand their intent", personality: "emotional" },
+      ],
+      [
+        { text: "Go all out in a head-to-head clash", personality: "brave" },
+        { text: "Target the enemy's weakness for an efficient fight", personality: "cautious" },
+        { text: "Turn the situation around with an unexpected move", personality: "curious" },
+      ],
+      [
+        { text: "Deliver a blow that surpasses your limits", personality: "brave" },
+        { text: "Reach out to the ultimate being and seek reconciliation", personality: "emotional" },
+        { text: "Execute a flawless strategy built from everything you have learned", personality: "cautious" },
+      ],
+    ],
+    endings: {
+      success: `A glorious victory!\n\nYou defeated the forces of {world}, and the treasure of {kw0} is now yours. The name of a hero is carved into this world.\n\n"Brave warrior, your legend begins now."\n\n\u{1F31F} Adventure Complete!`,
+      partial: `You survived the battle, but it was not a total victory.\n\nYou returned from {world}. The experience of fighting {kw0} has made you stronger.\n\n"If you were not defeated, that is a victory in itself."\n\n\u2B50 Partial Success`,
+      fail: `You were pushed back by a powerful foe.\n\nYou retreated from {world}, but the lessons of battle remain. Next time, you will know how to exploit the weakness of {kw0}.\n\n"A true warrior rises from defeat."\n\n\u{1F4AB} Try Again Next Time!`,
+    },
+  },
+
+  fantasy: {
+    scenes: [
+      `You open your eyes and find yourself standing in {world}.\n\n{mood} magical energy flows through the air as {el0} radiates a wondrous glow. {kw0} swirls around you like a spell, beckoning you forward.\n\nYour guardian {tone} senses the flow of magic.`,
+      `Following the path of magic, you venture deeper.\n\n{el1} appears, performing an arcane dance. The mana of {kw1} fills the air as {emotion} blooms alongside the magic.\n\nBut then, {conflict}.`,
+      `The balance of magic begins to collapse!\n\n{conflict}. The mana of {kw0} and {kw2} clash, producing unpredictable phenomena.\n\nOnly your choices can restore order to this chaos.`,
+      `You have reached the heart of magic.\n\nIn the most mystical place of {world}, {el0} and {el1} form a grand arcane circle. It is time to speak the final incantation of this magical tale that began with {kw0}.`,
+    ],
+    choices: [
+      [
+        { text: "Walk confidently toward the magical light", personality: "brave" },
+        { text: "Observe the pattern of the magic and approach carefully", personality: "cautious" },
+        { text: "Follow the most beautiful trail of magical light", personality: "curious" },
+      ],
+      [
+        { text: "Absorb the wave of mana directly into your body", personality: "brave" },
+        { text: "Analyze the flow of mana and try to control it", personality: "cautious" },
+        { text: "Bond with the magical being and become friends", personality: "emotional" },
+      ],
+      [
+        { text: "Leap into the chaos and restore the balance", personality: "brave" },
+        { text: "Identify the principle of the magical collision and mediate", personality: "cautious" },
+        { text: "Infuse your own emotions into the magic to harmonize it", personality: "emotional" },
+      ],
+      [
+        { text: "Channel all your mana to activate the arcane circle", personality: "brave" },
+        { text: "Understand the meaning of the magic with your heart and accept it", personality: "emotional" },
+        { text: "Interpret the structure of the arcane circle and complete it", personality: "cautious" },
+      ],
+    ],
+    endings: {
+      success: `The magic is complete!\n\nPeace returns to {world} as the magic of {kw0} wraps the world in radiant light. You have become the true mage of this realm.\n\n"Magic empowers those who believe."\n\n\u{1F31F} Adventure Complete!`,
+      partial: `The magic activated, but incompletely.\n\nLight returned only to parts of {world}. The mana of {kw0} is not yet whole, but it is a promising start.\n\n"Even imperfect magic is still magic."\n\n\u2B50 Partial Success`,
+      fail: `The magic dissipated.\n\nThe magic of {world} has weakened, but it has not vanished. The mana of {kw0} sleeps, waiting for the next opportunity.\n\n"Magic never truly disappears. It will return."\n\n\u{1F4AB} Try Again Next Time!`,
+    },
+  },
+};
+
+// ============================================================
+// English Item Pool
+// ============================================================
+
+const ITEM_POOL_EN: Record<"rare" | "common" | "fragment", ItemTemplate[]> = {
+  rare: [
+    { name: "Star Necklace", category: "accessory", rarity: "rare", icon: "\u2B50", description: "A mystical necklace imbued with starlight" },
+    { name: "Moonlight Cloak", category: "accessory", rarity: "rare", icon: "\u{1F319}", description: "A cloak that shimmers with soft moonlight" },
+    { name: "Dreamweave Earrings", category: "accessory", rarity: "rare", icon: "\u{1F4AB}", description: "Earrings that resonate with dream waves" },
+    { name: "Rainbow Bracelet", category: "accessory", rarity: "rare", icon: "\u{1F308}", description: "A bracelet that gleams in seven colors" },
+    { name: "Dream Crystal", category: "artifact", rarity: "rare", icon: "\u{1F48E}", description: "A crystal found only in the deepest dreams" },
+    { name: "Rainbow Key", category: "artifact", rarity: "rare", icon: "\u{1F511}", description: "A key that can open a door somewhere" },
+    { name: "Ancient Scroll", category: "artifact", rarity: "legendary", icon: "\u{1F4DC}", description: "A scroll inscribed in a forgotten language" },
+    { name: "Hourglass of Time", category: "artifact", rarity: "legendary", icon: "\u23F3", description: "An hourglass in which time seems to stand still" },
+  ],
+  common: [
+    { name: "Silver Feather", category: "accessory", rarity: "common", icon: "\u{1FAB6}", description: "A silver feather fallen from the sky" },
+    { name: "Bottle of Stardust", category: "accessory", rarity: "common", icon: "\u2728", description: "A small glass vial filled with stardust" },
+    { name: "Glowing Pebble", category: "artifact", rarity: "common", icon: "\u{1FAA8}", description: "A pebble that emits a faint glow" },
+    { name: "Dream Shard", category: "artifact", rarity: "common", icon: "\u{1F9E9}", description: "A small fragment that broke free from a dream" },
+  ],
+  fragment: [
+    { name: "Hazy Memory Fragment", category: "fragment", rarity: "common", icon: "\u{1F32B}\uFE0F", description: "A fragment of memory that glows faintly" },
+    { name: "Broken Star Shard", category: "fragment", rarity: "common", icon: "\u{1F4A5}", description: "A tiny shard from a shattered star" },
+    { name: "Fading Mist", category: "fragment", rarity: "common", icon: "\u{1F301}", description: "A wisp of mist that dissolves in your hands" },
+  ],
+};
+
 // --- Helper: fill template variables ---
 function fillTemplate(
   template: string,
   analysis: DreamAnalysis,
-  personality: Personality
+  personality: Personality,
+  language: string = "ko"
 ): string {
   const { worldSeed, keywords, emotions } = analysis;
-  const tone = PERSONALITY_TONES[personality];
-  const kw = (i: number) => keywords[i] || keywords[0] || "꿈";
+  const tones = language === "en" ? PERSONALITY_TONES_EN : PERSONALITY_TONES;
+  const tone = tones[personality];
+
+  const fallbackKw = language === "en" ? "dream" : "\uAFD8";
+  const fallbackEl0 = language === "en" ? "a mysterious being" : "\uC2E0\uBE44\uB85C\uC6B4 \uC874\uC7AC";
+  const fallbackEl1 = language === "en" ? "the unknown" : "\uC54C \uC218 \uC5C6\uB294 \uAC83";
+  const fallbackEmotion = language === "en" ? "a strange feeling" : "\uBB18\uD55C \uAC10\uC815";
+
+  const kw = (i: number) => keywords[i] || keywords[0] || fallbackKw;
 
   return template
     .replace(/\{world\}/g, worldSeed.worldType)
-    .replace(/\{el0\}/g, worldSeed.elements[0] || "신비로운 존재")
-    .replace(/\{el1\}/g, worldSeed.elements[1] || worldSeed.elements[0] || "알 수 없는 것")
+    .replace(/\{el0\}/g, worldSeed.elements[0] || fallbackEl0)
+    .replace(/\{el1\}/g, worldSeed.elements[1] || worldSeed.elements[0] || fallbackEl1)
     .replace(/\{mood\}/g, worldSeed.mood)
     .replace(/\{conflict\}/g, worldSeed.conflict)
     .replace(/\{kw0\}/g, kw(0))
     .replace(/\{kw1\}/g, kw(1))
     .replace(/\{kw2\}/g, kw(2))
     .replace(/\{kw3\}/g, kw(3))
-    .replace(/\{emotion\}/g, emotions[0]?.name || "묘한 감정")
+    .replace(/\{emotion\}/g, emotions[0]?.name || fallbackEmotion)
     .replace(/\{tone\}/g, tone.prefix);
 }
 
@@ -359,16 +697,18 @@ function fillTemplate(
 
 export function generateInitialScenes(
   analysis: DreamAnalysis,
-  personality: Personality
+  personality: Personality,
+  language: string = "ko"
 ): AdventureScene[] {
-  const arc = NARRATIVES[analysis.dreamType];
+  const narratives = language === "en" ? NARRATIVES_EN : NARRATIVES;
+  const arc = narratives[analysis.dreamType];
 
   const storyScenes: AdventureScene[] = arc.scenes.map((text, i) => ({
     id: i,
-    text: fillTemplate(text, analysis, personality),
+    text: fillTemplate(text, analysis, personality, language),
     choices: arc.choices[i].map((c, j) => ({
       id: `${i}${String.fromCharCode(97 + j)}`, // "0a", "0b", "0c", ...
-      text: c.personality === personality ? `✨ ${c.text}` : c.text,
+      text: c.personality === personality ? `\u2728 ${c.text}` : c.text,
       personality: c.personality,
     })),
   }));
@@ -376,21 +716,21 @@ export function generateInitialScenes(
   const endings: AdventureScene[] = [
     {
       id: 4,
-      text: fillTemplate(arc.endings.success, analysis, personality),
+      text: fillTemplate(arc.endings.success, analysis, personality, language),
       choices: [],
       isEnding: true,
       result: "success" as AdventureResult,
     },
     {
       id: 5,
-      text: fillTemplate(arc.endings.partial, analysis, personality),
+      text: fillTemplate(arc.endings.partial, analysis, personality, language),
       choices: [],
       isEnding: true,
       result: "partial" as AdventureResult,
     },
     {
       id: 6,
-      text: fillTemplate(arc.endings.fail, analysis, personality),
+      text: fillTemplate(arc.endings.fail, analysis, personality, language),
       choices: [],
       isEnding: true,
       result: "fail" as AdventureResult,
@@ -425,7 +765,8 @@ export function getNextSceneId(
 
 export function calculateRewards(
   result: AdventureResult,
-  adventureId: string
+  adventureId: string,
+  language: string = "ko"
 ): {
   xp: number;
   items: Item[];
@@ -435,24 +776,28 @@ export function calculateRewards(
     case "success":
       return {
         xp: 100,
-        items: [generateItem("rare", adventureId)],
-        title: Math.random() > 0.7 ? generateTitle() : undefined,
+        items: [generateItem("rare", adventureId, language)],
+        title: Math.random() > 0.7 ? generateTitle(language) : undefined,
       };
     case "partial":
       return {
         xp: 60,
-        items: [generateItem("common", adventureId)],
+        items: [generateItem("common", adventureId, language)],
       };
     case "fail":
       return {
         xp: 30,
-        items: [generateItem("fragment", adventureId)],
+        items: [generateItem("fragment", adventureId, language)],
       };
   }
 }
 
-function generateItem(tier: "rare" | "common" | "fragment", adventureId: string): Item {
-  const pool = ITEM_POOL[tier];
+function generateItem(
+  tier: "rare" | "common" | "fragment",
+  adventureId: string,
+  language: string = "ko"
+): Item {
+  const pool = language === "en" ? ITEM_POOL_EN[tier] : ITEM_POOL[tier];
   const template = pool[Math.floor(Math.random() * pool.length)];
   return {
     id: crypto.randomUUID(),
@@ -466,14 +811,26 @@ function generateItem(tier: "rare" | "common" | "fragment", adventureId: string)
   };
 }
 
-function generateTitle(): string {
+function generateTitle(language: string = "ko"): string {
+  if (language === "en") {
+    const titles = [
+      "Dreamwalker",
+      "Starlight Voyager",
+      "Deep Sea Explorer",
+      "Sky Wanderer",
+      "Shadow Conqueror",
+      "Secret Decoder",
+    ];
+    return titles[Math.floor(Math.random() * titles.length)];
+  }
+
   const titles = [
-    "꿈을 걷는 자",
-    "별빛 여행자",
-    "심해 탐험가",
-    "하늘의 방랑자",
-    "그림자 정복자",
-    "비밀 해독자",
+    "\uAFD8\uC744 \uAC78\uB294 \uC790",
+    "\uBCC4\uBE5B \uC5EC\uD589\uC790",
+    "\uC2EC\uD574 \uD0D0\uD5D8\uAC00",
+    "\uD558\uB298\uC758 \uBC29\uB791\uC790",
+    "\uADF8\uB9BC\uC790 \uC815\uBCF5\uC790",
+    "\uBE44\uBC00 \uD574\uB3C5\uC790",
   ];
   return titles[Math.floor(Math.random() * titles.length)];
 }

@@ -243,6 +243,13 @@ export function getRank(level: number): string {
   return "꿈 초보자";
 }
 
+export function getRankKey(level: number): string {
+  if (level >= 51) return "guardian";
+  if (level >= 31) return "master";
+  if (level >= 11) return "explorer";
+  return "beginner";
+}
+
 export const RARITY_COLORS: Record<CardRarity, string> = {
   common: "#9CA3AF",
   rare: "#60A5FA",

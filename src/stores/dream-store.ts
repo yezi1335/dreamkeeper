@@ -20,6 +20,7 @@ interface DreamState {
   updateAdventure: (id: string, updates: Partial<Adventure>) => void;
   getAdventure: (id: string) => Adventure | undefined;
   getAdventuresByDreamId: (dreamId: string) => Adventure[];
+  reset: () => void;
 }
 
 // Migration: convert old adventureId (string|null) → adventureIds (string[])
@@ -97,6 +98,8 @@ export const useDreamStore = create<DreamState>()(
 
       getAdventuresByDreamId: (dreamId) =>
         get().adventures.filter((a) => a.dreamId === dreamId),
+
+      reset: () => set({ dreams: [], cards: [], adventures: [] }),
     }),
     {
       name: "dreamkeeper-dreams",

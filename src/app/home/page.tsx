@@ -3,16 +3,18 @@
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { PenLine, BookOpen, Sparkles, TrendingUp } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { CharacterPreview } from "@/components/character/character-preview";
 import { useCharacterStore } from "@/stores/character-store";
 import { useDreamStore } from "@/stores/dream-store";
-import { getXpForLevel } from "@/types";
+import { getXpForLevel, getRankKey } from "@/types";
 import { BottomNav } from "@/components/layout/bottom-nav";
 
 export default function HomePage() {
   const router = useRouter();
+  const { t, i18n } = useTranslation();
   const { character } = useCharacterStore();
   const { dreams, cards } = useDreamStore();
 
@@ -32,12 +34,12 @@ export default function HomePage() {
       <div className="px-4 pt-12 pb-6">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <p className="text-xs text-muted-foreground">좋은 아침이에요</p>
+            <p className="text-xs text-muted-foreground">{t("home.greeting")}</p>
             <h1 className="text-xl font-bold">{character.nickname}</h1>
           </div>
           <div className="glass rounded-xl px-3 py-1.5 flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5 text-dream-gold" />
-            <span className="text-xs font-bold">{character.rank}</span>
+            <span className="text-xs font-bold">{t(`rank.${getRankKey(character.level)}`)}</span>
           </div>
         </div>
 
@@ -57,7 +59,7 @@ export default function HomePage() {
             />
             <div className="flex-1 space-y-3">
               <div>
-                <p className="text-xs text-muted-foreground">레벨 {character.level}</p>
+                <p className="text-xs text-muted-foreground">{t("home.level", { level: character.level })}</p>
                 <Progress value={xpPercent} className="h-2 mt-1" />
                 <p className="text-[10px] text-muted-foreground mt-1">
                   {character.xp} / {xpNeeded} XP
@@ -65,11 +67,11 @@ export default function HomePage() {
               </div>
               <div className="flex gap-4 text-xs">
                 <div>
-                  <p className="text-muted-foreground">기록한 꿈</p>
+                  <p className="text-muted-foreground">{t("home.recorded_dreams")}</p>
                   <p className="font-bold text-lg">{dreams.length}</p>
                 </div>
                 <div>
-                  <p className="text-muted-foreground">수집 카드</p>
+                  <p className="text-muted-foreground">{t("home.collected_cards")}</p>
                   <p className="font-bold text-lg">{cards.length}</p>
                 </div>
               </div>
@@ -92,7 +94,7 @@ export default function HomePage() {
               onClick={() => router.push("/dream/new")}
             >
               <PenLine className="w-5 h-5 mr-2" />
-              오늘의 꿈 기록하기
+              {t("home.record_today")}
             </Button>
           </motion.div>
         ) : (
@@ -107,9 +109,9 @@ export default function HomePage() {
                 <span className="text-lg">✅</span>
               </div>
               <div className="flex-1">
-                <p className="text-sm font-medium">오늘의 꿈을 기록했어요!</p>
+                <p className="text-sm font-medium">{t("home.recorded_today")}</p>
                 <p className="text-xs text-muted-foreground">
-                  {todayDream.analysis ? "분석 완료" : "분석 대기 중"}
+                  {todayDream.analysis ? t("home.analysis_done") : t("home.analysis_pending")}
                 </p>
               </div>
               {todayDream.analysis && todayDream.adventureIds.length === 0 && (
@@ -118,7 +120,7 @@ export default function HomePage() {
                   className="bg-dream-purple/20 text-dream-purple hover:bg-dream-purple/30"
                   onClick={() => router.push(`/dream/${todayDream.id}`)}
                 >
-                  모험가기
+                  {t("home.go_adventure")}
                 </Button>
               )}
             </div>
@@ -135,8 +137,8 @@ export default function HomePage() {
             className="glass rounded-2xl p-4 text-left hover:bg-white/6 transition-all"
           >
             <TrendingUp className="w-5 h-5 text-dream-blue mb-2" />
-            <p className="text-sm font-medium">꿈 히스토리</p>
-            <p className="text-[10px] text-muted-foreground">{dreams.length}개의 꿈</p>
+            <p className="text-sm font-medium">{t("home.dream_history")}</p>
+            <p className="text-[10px] text-muted-foreground">{t("home.dreams_count", { count: dreams.length })}</p>
           </motion.button>
           <motion.button
             initial={{ opacity: 0, y: 20 }}
@@ -146,8 +148,8 @@ export default function HomePage() {
             className="glass rounded-2xl p-4 text-left hover:bg-white/6 transition-all"
           >
             <BookOpen className="w-5 h-5 text-dream-pink mb-2" />
-            <p className="text-sm font-medium">꿈 도감</p>
-            <p className="text-[10px] text-muted-foreground">{cards.length}장 수집</p>
+            <p className="text-sm font-medium">{t("home.dream_codex")}</p>
+            <p className="text-[10px] text-muted-foreground">{t("home.cards_collected", { count: cards.length })}</p>
           </motion.button>
         </div>
 
@@ -159,7 +161,7 @@ export default function HomePage() {
             transition={{ delay: 0.3 }}
             className="mt-6"
           >
-            <h2 className="text-sm font-bold mb-3">최근 꿈</h2>
+            <h2 className="text-sm font-bold mb-3">{t("home.recent_dreams")}</h2>
             <div className="space-y-2">
               {dreams.slice(0, 3).map((dream) => (
                 <button
@@ -170,10 +172,10 @@ export default function HomePage() {
                   <div className="flex items-center justify-between">
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium truncate">
-                        {dream.analysis?.title || "분석 대기 중..."}
+                        {dream.analysis?.title || t("home.analysis_pending_short")}
                       </p>
                       <p className="text-[10px] text-muted-foreground">
-                        {new Date(dream.recordedAt).toLocaleDateString("ko-KR")}
+                        {new Date(dream.recordedAt).toLocaleDateString(i18n.language === "en" ? "en-US" : "ko-KR")}
                         {dream.analysis && (
                           <> · {dream.analysis.keywords.slice(0, 3).join(", ")}</>
                         )}

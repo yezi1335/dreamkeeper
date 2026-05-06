@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { PenLine, Trash2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useDreamStore } from "@/stores/dream-store";
@@ -11,6 +12,7 @@ import { BottomNav } from "@/components/layout/bottom-nav";
 
 export default function DreamListPage() {
   const router = useRouter();
+  const { t, i18n } = useTranslation();
   const { dreams, deleteDream } = useDreamStore();
 
   return (
@@ -18,9 +20,9 @@ export default function DreamListPage() {
       <div className="px-4 pt-12 pb-4">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold">꿈 히스토리</h1>
+            <h1 className="text-2xl font-bold">{t("dream_history.title")}</h1>
             <p className="text-sm text-muted-foreground mt-1">
-              총 {dreams.length}개의 꿈
+              {t("dream_history.total", { count: dreams.length })}
             </p>
           </div>
           <Button
@@ -29,7 +31,7 @@ export default function DreamListPage() {
             onClick={() => router.push("/dream/new")}
           >
             <PenLine className="w-4 h-4 mr-1" />
-            기록하기
+            {t("dream_history.record")}
           </Button>
         </div>
       </div>
@@ -42,15 +44,15 @@ export default function DreamListPage() {
             className="text-center py-16"
           >
             <p className="text-4xl mb-4">🌙</p>
-            <p className="text-muted-foreground text-sm">아직 기록된 꿈이 없어요</p>
+            <p className="text-muted-foreground text-sm">{t("dream_history.empty_title")}</p>
             <p className="text-muted-foreground text-xs mt-1">
-              첫 번째 꿈을 기록해보세요!
+              {t("dream_history.empty_desc")}
             </p>
           </motion.div>
         ) : (
           dreams.map((dream, i) => {
             const typeInfo = DREAM_TYPES.find(
-              (t) => t.id === dream.analysis?.dreamType
+              (dt) => dt.id === dream.analysis?.dreamType
             );
             return (
               <motion.button
@@ -74,10 +76,10 @@ export default function DreamListPage() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium truncate">
-                      {dream.analysis?.title || "분석 대기 중..."}
+                      {dream.analysis?.title || t("dream_history.analysis_pending")}
                     </p>
                     <p className="text-xs text-muted-foreground mt-0.5">
-                      {new Date(dream.recordedAt).toLocaleDateString("ko-KR", {
+                      {new Date(dream.recordedAt).toLocaleDateString(i18n.language === "en" ? "en-US" : "ko-KR", {
                         year: "numeric",
                         month: "long",
                         day: "numeric",
@@ -100,7 +102,7 @@ export default function DreamListPage() {
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
-                      if (confirm("이 꿈을 삭제하시겠어요?")) {
+                      if (confirm(t("dream_history.delete_confirm"))) {
                         deleteDream(dream.id);
                       }
                     }}

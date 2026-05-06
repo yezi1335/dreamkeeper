@@ -3,7 +3,7 @@ import { DREAM_KEYWORDS, CATEGORY_WEIGHTS } from "./dream-keywords";
 
 // Mock AI dream analysis for prototype
 // In production, this calls Claude API via /api/analyze route
-export function mockAnalyzeDream(content: string): DreamAnalysis {
+export function mockAnalyzeDream(content: string, language: string = "ko"): DreamAnalysis {
   const text = content.toLowerCase();
 
   // Weighted keyword scoring using external dictionary
@@ -33,7 +33,7 @@ export function mockAnalyzeDream(content: string): DreamAnalysis {
 
   // Dream type-aware emotion analysis
   // Each type has primary emotions (high intensity) and secondary emotions (lower intensity)
-  const typeEmotions: Record<DreamType, { primary: string[]; secondary: string[] }> = {
+  const typeEmotionsKo: Record<DreamType, { primary: string[]; secondary: string[] }> = {
     horror: {
       primary: ["공포", "불안", "긴장감"],
       secondary: ["절박함", "혼란", "무력감"],
@@ -68,6 +68,43 @@ export function mockAnalyzeDream(content: string): DreamAnalysis {
     },
   };
 
+  const typeEmotionsEn: Record<DreamType, { primary: string[]; secondary: string[] }> = {
+    horror: {
+      primary: ["Fear", "Anxiety", "Tension"],
+      secondary: ["Desperation", "Confusion", "Helplessness"],
+    },
+    aquatic: {
+      primary: ["Wonder", "Serenity", "Mystery"],
+      secondary: ["Freedom", "Solitude", "Anxiety"],
+    },
+    flight: {
+      primary: ["Freedom", "Liberation", "Wonder"],
+      secondary: ["Anxiety", "Excitement", "Solitude"],
+    },
+    cosmic: {
+      primary: ["Wonder", "Awe", "Mystery"],
+      secondary: ["Solitude", "Curiosity", "Serenity"],
+    },
+    slice_of_life: {
+      primary: ["Comfort", "Nostalgia", "Joy"],
+      secondary: ["Serenity", "Wistfulness", "Curiosity"],
+    },
+    mystery: {
+      primary: ["Curiosity", "Tension", "Suspicion"],
+      secondary: ["Anxiety", "Excitement", "Focus"],
+    },
+    adventure: {
+      primary: ["Excitement", "Courage", "Tension"],
+      secondary: ["Joy", "Confidence", "Curiosity"],
+    },
+    fantasy: {
+      primary: ["Wonder", "Mystery", "Joy"],
+      secondary: ["Curiosity", "Serenity", "Thrill"],
+    },
+  };
+
+  const typeEmotions = language === "en" ? typeEmotionsEn : typeEmotionsKo;
+
   const { primary, secondary } = typeEmotions[dreamType];
   const pickedPrimary = primary
     .sort(() => Math.random() - 0.5)
@@ -81,7 +118,7 @@ export function mockAnalyzeDream(content: string): DreamAnalysis {
     .sort((a, b) => b.intensity - a.intensity);
 
   // Interpretation templates
-  const interpretations: Record<DreamType, string[]> = {
+  const interpretationsKo: Record<DreamType, string[]> = {
     aquatic: [
       "물은 무의식과 감정의 세계를 상징합니다. 이 꿈은 당신의 내면 깊은 곳에 있는 감정을 탐색하고 싶은 욕구를 나타냅니다.",
       "수중 세계는 잠재의식의 영역입니다. 당신은 감정적 깊이를 탐구하고 있습니다.",
@@ -116,11 +153,47 @@ export function mockAnalyzeDream(content: string): DreamAnalysis {
     ],
   };
 
+  const interpretationsEn: Record<DreamType, string[]> = {
+    aquatic: [
+      "Water symbolizes the world of the unconscious and emotions. This dream represents your desire to explore the feelings deep within you.",
+      "The underwater world is the realm of the subconscious. You are exploring your emotional depths.",
+    ],
+    flight: [
+      "Dreams of flight represent a yearning for freedom and liberation. They reflect an unconscious desire to break free from your current situation.",
+      "Dreams of flying reveal your aspiration toward high goals and ideals.",
+    ],
+    cosmic: [
+      "The cosmos symbolizes infinite possibilities and the unknown. You may be searching for greater meaning in life.",
+      "Dreams of stars and the universe reflect a search for the fundamental questions of existence.",
+    ],
+    horror: [
+      "Dreams of horror are projections of anxieties and fears that are difficult to confront in reality. There may be unresolved issues you have not faced.",
+      "Nightmares are expressions of unresolved stress. Recognizing your inner conflicts is the first step.",
+    ],
+    slice_of_life: [
+      "Everyday dreams represent an unconscious reflection on your current life situation. They help you realize the preciousness within ordinary daily life.",
+      "Dreams of daily life reveal a desire for stability and familiarity.",
+    ],
+    mystery: [
+      "Mysterious dreams are messages from the unconscious about unsolved puzzles or unresolved situations. The answer may already be within you.",
+      "Dreams of riddles hint at a journey of self-discovery.",
+    ],
+    adventure: [
+      "Dreams of adventure reveal a desire for challenge and growth. They reflect a thirst for new experiences.",
+      "Adventure dreams indicate that you are craving new challenges in your current life.",
+    ],
+    fantasy: [
+      "Fantasy dreams show that your creativity and imagination are actively at work. You have a desire to think freely beyond the constraints of reality.",
+      "The world of magic awakens a sense of wonder that you may be missing in everyday life.",
+    ],
+  };
+
+  const interpretations = language === "en" ? interpretationsEn : interpretationsKo;
   const typeInterps = interpretations[dreamType];
   const interpretation = typeInterps[Math.floor(Math.random() * typeInterps.length)];
 
   // World seed
-  const worldTypes: Record<DreamType, string[]> = {
+  const worldTypesKo: Record<DreamType, string[]> = {
     aquatic: ["심해 왕국", "산호초 미로", "수정 호수"],
     flight: ["구름 위 도시", "천공의 성", "바람의 길"],
     cosmic: ["별의 정원", "성운 미궁", "달의 뒷면"],
@@ -131,7 +204,20 @@ export function mockAnalyzeDream(content: string): DreamAnalysis {
     fantasy: ["마법의 숲", "크리스탈 궁전", "요정의 정원"],
   };
 
-  const moods: Record<DreamType, string[]> = {
+  const worldTypesEn: Record<DreamType, string[]> = {
+    aquatic: ["Deep Sea Kingdom", "Coral Maze", "Crystal Lake"],
+    flight: ["City Above the Clouds", "Sky Castle", "Path of the Winds"],
+    cosmic: ["Garden of Stars", "Nebula Labyrinth", "Dark Side of the Moon"],
+    horror: ["Forest of Darkness", "Ruined Castle", "Village of Mist"],
+    slice_of_life: ["Dream School", "Memory Lane", "Café of Time"],
+    mystery: ["Tower of Riddles", "Mirror Maze", "Secret Library"],
+    adventure: ["Ancient Dungeon", "Dragon's Nest", "Treasure Island"],
+    fantasy: ["Enchanted Forest", "Crystal Palace", "Fairy Garden"],
+  };
+
+  const worldTypes = language === "en" ? worldTypesEn : worldTypesKo;
+
+  const moodsKo: Record<DreamType, string[]> = {
     aquatic: ["신비로운", "고요한", "깊은"],
     flight: ["자유로운", "경쾌한", "맑은"],
     cosmic: ["장엄한", "무한한", "신성한"],
@@ -142,7 +228,20 @@ export function mockAnalyzeDream(content: string): DreamAnalysis {
     fantasy: ["환상적인", "꿈결 같은", "아름다운"],
   };
 
-  const conflicts: Record<DreamType, string[]> = {
+  const moodsEn: Record<DreamType, string[]> = {
+    aquatic: ["mystical", "serene", "deep"],
+    flight: ["free", "light", "clear"],
+    cosmic: ["majestic", "infinite", "divine"],
+    horror: ["eerie", "tense", "dark"],
+    slice_of_life: ["warm", "cozy", "nostalgic"],
+    mystery: ["curious", "suspenseful", "enigmatic"],
+    adventure: ["passionate", "thrilling", "courageous"],
+    fantasy: ["fantastical", "dreamy", "beautiful"],
+  };
+
+  const moods = language === "en" ? moodsEn : moodsKo;
+
+  const conflictsKo: Record<DreamType, string[]> = {
     aquatic: ["심해의 수호자가 길을 막고 있다", "해류가 갑자기 변해 위험해졌다"],
     flight: ["폭풍이 몰려오고 있다", "날개가 점점 무거워진다"],
     cosmic: ["블랙홀이 다가오고 있다", "별의 기억이 사라지고 있다"],
@@ -153,12 +252,25 @@ export function mockAnalyzeDream(content: string): DreamAnalysis {
     fantasy: ["마법의 균형이 무너지고 있다", "고대의 봉인이 풀리고 있다"],
   };
 
+  const conflictsEn: Record<DreamType, string[]> = {
+    aquatic: ["A deep-sea guardian blocks the path", "The current has suddenly become dangerous"],
+    flight: ["A storm is approaching", "Your wings are growing heavier"],
+    cosmic: ["A black hole is drawing near", "The memories of the stars are fading"],
+    horror: ["Something is approaching from the darkness", "The exits are disappearing one by one"],
+    slice_of_life: ["An important appointment is approaching", "You've lost your way"],
+    mystery: ["The key has vanished", "The final clue won't solve itself"],
+    adventure: ["A powerful enemy has appeared", "A trap has been triggered"],
+    fantasy: ["The balance of magic is crumbling", "An ancient seal is breaking"],
+  };
+
+  const conflicts = language === "en" ? conflictsEn : conflictsKo;
+
   const worldTypeList = worldTypes[dreamType];
   const moodList = moods[dreamType];
   const conflictList = conflicts[dreamType];
 
   // Content-aware title generation: combines keywords with type-specific templates
-  const titlePrefixes: Record<DreamType, string[]> = {
+  const titlePrefixesKo: Record<DreamType, string[]> = {
     aquatic: ["깊은 바다의", "물결 너머의", "해저에서 만난"],
     flight: ["하늘 위의", "구름을 가르는", "바람이 전하는"],
     cosmic: ["별빛 속의", "은하를 건너는", "우주가 품은"],
@@ -169,7 +281,18 @@ export function mockAnalyzeDream(content: string): DreamAnalysis {
     fantasy: ["마법이 깃든", "꿈결 속의", "신비로운"],
   };
 
-  const titleSuffixes: Record<DreamType, string[]> = {
+  const titlePrefixesEn: Record<DreamType, string[]> = {
+    aquatic: ["From the deep sea,", "Beyond the waves,", "Found beneath the sea,"],
+    flight: ["Above the sky,", "Soaring through clouds,", "Carried by the wind,"],
+    cosmic: ["Among the stars,", "Crossing galaxies,", "Embraced by the cosmos,"],
+    horror: ["In the darkness,", "Inescapable", "Where fear sleeps,"],
+    slice_of_life: ["Within the everyday,", "Returning to", "In memory of"],
+    mystery: ["Hidden", "Enigmatic", "Secretive"],
+    adventure: ["Of the brave,", "Into the unknown,", "A fateful"],
+    fantasy: ["Enchanted", "Dreamlike", "Mystical"],
+  };
+
+  const titleSuffixesKo: Record<DreamType, string[]> = {
     aquatic: ["노래", "비밀", "항해"],
     flight: ["날개", "약속", "속삭임"],
     cosmic: ["여행", "메시지", "기억"],
@@ -180,13 +303,35 @@ export function mockAnalyzeDream(content: string): DreamAnalysis {
     fantasy: ["숲", "정원", "이야기"],
   };
 
+  const titleSuffixesEn: Record<DreamType, string[]> = {
+    aquatic: ["Song", "Secret", "Voyage"],
+    flight: ["Wings", "Promise", "Whisper"],
+    cosmic: ["Journey", "Message", "Memory"],
+    horror: ["Shadow", "Warning", "Night"],
+    slice_of_life: ["Miracle", "Place", "Day"],
+    mystery: ["Clue", "Door", "Answer"],
+    adventure: ["Quest", "Adventure", "Battle"],
+    fantasy: ["Forest", "Garden", "Tale"],
+  };
+
+  const titlePrefixes = language === "en" ? titlePrefixesEn : titlePrefixesKo;
+  const titleSuffixes = language === "en" ? titleSuffixesEn : titleSuffixesKo;
+
   // Build title using the first keyword from the dream content
   const mainKeyword = keywords[0] || "";
   const prefix = titlePrefixes[dreamType][Math.floor(Math.random() * titlePrefixes[dreamType].length)];
   const suffix = titleSuffixes[dreamType][Math.floor(Math.random() * titleSuffixes[dreamType].length)];
-  const titles = mainKeyword
-    ? [`${prefix} ${mainKeyword}의 ${suffix}`, `${mainKeyword}과(와) ${prefix} ${suffix}`]
-    : [`${prefix} ${suffix}`];
+
+  let titles: string[];
+  if (language === "en") {
+    titles = mainKeyword
+      ? [`${prefix} ${mainKeyword}'s ${suffix}`]
+      : [`${prefix} ${suffix}`];
+  } else {
+    titles = mainKeyword
+      ? [`${prefix} ${mainKeyword}의 ${suffix}`, `${mainKeyword}과(와) ${prefix} ${suffix}`]
+      : [`${prefix} ${suffix}`];
+  }
 
   return {
     keywords,

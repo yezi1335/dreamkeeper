@@ -4,35 +4,37 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronRight, Moon, Sparkles, Sword } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-
-const SLIDES = [
-  {
-    icon: Moon,
-    title: "꿈을 기록하세요",
-    description: "매일 아침, 기억나는 꿈을 자유롭게 적어보세요.\nAI가 당신의 꿈을 분석해드립니다.",
-    color: "text-dream-purple",
-    bg: "bg-dream-purple/10",
-  },
-  {
-    icon: Sparkles,
-    title: "AI가 분석합니다",
-    description: "꿈의 키워드, 감정, 유형을 분석하고\n심리학적 해석까지 제공합니다.",
-    color: "text-dream-blue",
-    bg: "bg-dream-blue/10",
-  },
-  {
-    icon: Sword,
-    title: "꿈 속을 모험하세요",
-    description: "당신의 꿈이 텍스트 어드벤처가 됩니다.\n캐릭터를 성장시키고 도감을 수집하세요!",
-    color: "text-dream-pink",
-    bg: "bg-dream-pink/10",
-  },
-];
 
 export default function OnboardingPage() {
   const router = useRouter();
+  const { t } = useTranslation();
   const [slide, setSlide] = useState(0);
+
+  const SLIDES = [
+    {
+      icon: Moon,
+      title: t("onboarding.slide1_title"),
+      description: t("onboarding.slide1_desc"),
+      color: "text-dream-purple",
+      bg: "bg-dream-purple/10",
+    },
+    {
+      icon: Sparkles,
+      title: t("onboarding.slide2_title"),
+      description: t("onboarding.slide2_desc"),
+      color: "text-dream-blue",
+      bg: "bg-dream-blue/10",
+    },
+    {
+      icon: Sword,
+      title: t("onboarding.slide3_title"),
+      description: t("onboarding.slide3_desc"),
+      color: "text-dream-pink",
+      bg: "bg-dream-pink/10",
+    },
+  ];
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center px-6">
@@ -84,7 +86,7 @@ export default function OnboardingPage() {
               className="w-full bg-dream-purple hover:bg-dream-purple/80 text-white h-12 rounded-2xl"
               onClick={() => setSlide(slide + 1)}
             >
-              다음
+              {t("onboarding.next")}
               <ChevronRight className="w-4 h-4 ml-1" />
             </Button>
             <Button
@@ -92,7 +94,7 @@ export default function OnboardingPage() {
               className="w-full text-muted-foreground"
               onClick={() => router.push("/character/create")}
             >
-              건너뛰기
+              {t("onboarding.skip")}
             </Button>
           </>
         ) : (
@@ -102,7 +104,7 @@ export default function OnboardingPage() {
             onClick={() => router.push("/character/create")}
           >
             <Sparkles className="w-4 h-4 mr-2" />
-            캐릭터 만들기
+            {t("onboarding.create_character")}
           </Button>
         )}
       </div>

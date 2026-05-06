@@ -4,6 +4,7 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, Trophy, Star, Gift, Play, Eye } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
@@ -22,6 +23,7 @@ export default function AdventurePage() {
   const params = useParams();
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { t, i18n } = useTranslation();
 
   const mode = searchParams.get("mode") === "replay" ? "replay" : "play";
   const replayAdventureId = searchParams.get("adventureId");
@@ -74,9 +76,9 @@ export default function AdventurePage() {
   useEffect(() => {
     if (mode !== "play") return;
     if (!dream?.analysis || !character) return;
-    const generated = generateInitialScenes(dream.analysis, character.personality);
+    const generated = generateInitialScenes(dream.analysis, character.personality, i18n.language);
     setScenes(generated);
-  }, [mode, dream, character]);
+  }, [mode, dream, character, i18n.language]);
 
   // --- Shared typing effect ---
   const activeScenes = mode === "replay" ? replayScenes : scenes;
@@ -116,13 +118,11 @@ export default function AdventurePage() {
     const scene = replayScenes[replaySceneIdx];
     if (!scene) return;
 
-    // If this is the last scene (ending), mark replay as finished
     if (scene.isEnding) {
       setReplayFinished(true);
       return;
     }
 
-    // Auto-advance to next scene after delay
     autoAdvanceRef.current = setTimeout(() => {
       setReplaySceneIdx((prev) => prev + 1);
     }, 2000);
@@ -142,16 +142,15 @@ export default function AdventurePage() {
   if (!dream?.analysis || !character) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <p className="text-muted-foreground">꿈 데이터를 찾을 수 없습니다</p>
+        <p className="text-muted-foreground">{t("adventure.not_found")}</p>
       </div>
     );
   }
 
   const analysis = dream.analysis;
-  const typeInfo = DREAM_TYPES.find((t) => t.id === analysis?.dreamType);
+  const typeInfo = DREAM_TYPES.find((dt) => dt.id === analysis?.dreamType);
   const currentScene = activeScenes[activeSceneIdx];
 
-  // Find which choice was made for the current replay scene
   const replayChoiceForScene =
     mode === "replay" ? replayChoices[replaySceneIdx] : null;
 
@@ -170,10 +169,9 @@ export default function AdventurePage() {
     const nextScene = scenes[nextId];
     if (nextScene?.isEnding && nextScene.result) {
       const adventureId = crypto.randomUUID();
-      const rew = calculateRewards(nextScene.result, adventureId);
+      const rew = calculateRewards(nextScene.result, adventureId, i18n.language);
       setRewards(rew);
 
-      // Save items to inventory
       for (const item of rew.items) {
         addItem(item);
       }
@@ -248,13 +246,13 @@ export default function AdventurePage() {
           className="flex items-center gap-1 text-xs text-muted-foreground"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          나가기
+          {t("adventure.exit")}
         </button>
         <div className="flex items-center gap-2">
           {mode === "replay" && (
             <Badge className="bg-dream-purple/20 text-dream-purple text-xs">
               <Eye className="w-3 h-3 mr-1" />
-              다시보기
+              {t("adventure.replay")}
             </Badge>
           )}
           <Badge className="bg-white/10 text-xs">
@@ -290,7 +288,7 @@ export default function AdventurePage() {
           </div>
           {isTyping && (
             <p className="text-[10px] text-muted-foreground mt-3 text-center">
-              탭하여 건너뛰기
+              {t("adventure.tap_skip")}
             </p>
           )}
         </motion.div>
@@ -332,7 +330,7 @@ export default function AdventurePage() {
         <div className="relative px-4 pt-4 space-y-3">
           <div className="glass rounded-2xl p-4 text-center space-y-3">
             <p className="text-sm font-medium text-muted-foreground">
-              다시보기가 끝났습니다
+              {t("adventure.replay_ended")}
             </p>
             <div className="flex gap-2">
               <Button
@@ -342,14 +340,14 @@ export default function AdventurePage() {
                 }
               >
                 <Play className="w-4 h-4 mr-1" />
-                새로 모험하기
+                {t("adventure.new_adventure")}
               </Button>
               <Button
                 variant="ghost"
                 className="flex-1 rounded-xl"
                 onClick={() => router.push(`/dream/${dream.id}`)}
               >
-                돌아가기
+                {t("adventure.back")}
               </Button>
             </div>
           </div>
@@ -395,16 +393,16 @@ export default function AdventurePage() {
             >
               <div className="text-center">
                 <Trophy className="w-12 h-12 mx-auto text-dream-gold mb-2" />
-                <h2 className="text-xl font-bold">모험 완료!</h2>
+                <h2 className="text-xl font-bold">{t("adventure.complete_title")}</h2>
               </div>
 
               <div className="glass rounded-xl p-3 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Star className="w-4 h-4 text-dream-gold" />
-                  <span className="text-sm">획득 경험치</span>
+                  <span className="text-sm">{t("adventure.xp_earned")}</span>
                 </div>
                 <span className="text-sm font-bold text-dream-gold">
-                  +{rewards.xp} XP
+                  {t("adventure.xp_amount", { xp: rewards.xp })}
                 </span>
               </div>
 
@@ -415,14 +413,14 @@ export default function AdventurePage() {
                     animate={{ scale: [0, 1.2, 1] }}
                     className="text-lg font-bold text-dream-purple"
                   >
-                    🎉 레벨 업!
+                    🎉 {t("adventure.level_up")}
                   </motion.p>
                 </div>
               )}
 
               <div className="space-y-2">
                 <p className="text-xs text-muted-foreground font-medium">
-                  획득 아이템
+                  {t("adventure.items_earned")}
                 </p>
                 {rewards.items.map((item) => (
                   <div
@@ -436,7 +434,7 @@ export default function AdventurePage() {
                         className="text-[10px] ml-2"
                         style={{ color: ITEM_RARITY_COLORS[item.rarity] }}
                       >
-                        {item.category === "accessory" ? "장착 가능" : item.category === "artifact" ? "유물" : "파편"}
+                        {item.category === "accessory" ? t("adventure.equippable") : item.category === "artifact" ? t("adventure.artifact") : t("adventure.fragment")}
                       </span>
                     </div>
                   </div>
@@ -445,7 +443,7 @@ export default function AdventurePage() {
                   <div className="glass rounded-xl p-3 flex items-center gap-2">
                     <span className="text-lg">👑</span>
                     <div>
-                      <p className="text-xs text-muted-foreground">새 칭호</p>
+                      <p className="text-xs text-muted-foreground">{t("adventure.new_title")}</p>
                       <p className="text-sm font-bold text-dream-gold">
                         {rewards.title}
                       </p>
@@ -456,7 +454,7 @@ export default function AdventurePage() {
 
               <div className="glass rounded-xl p-3 text-center">
                 <p className="text-xs text-muted-foreground">
-                  꿈 도감에 새 카드가 추가되었어요!
+                  {t("adventure.new_card")}
                 </p>
               </div>
 
@@ -465,7 +463,7 @@ export default function AdventurePage() {
                 className="w-full bg-dream-purple hover:bg-dream-purple/80 text-white rounded-2xl"
                 onClick={() => router.push("/home")}
               >
-                홈으로 돌아가기
+                {t("adventure.go_home")}
               </Button>
             </motion.div>
           </motion.div>

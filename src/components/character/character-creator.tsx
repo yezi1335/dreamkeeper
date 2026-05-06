@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronRight, ChevronLeft, Sparkles } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CharacterPreview } from "./character-preview";
@@ -30,6 +31,7 @@ interface CharacterCreatorProps {
 }
 
 export function CharacterCreator({ onComplete }: CharacterCreatorProps) {
+  const { t } = useTranslation();
   const [step, setStep] = useState(0);
   const [nickname, setNickname] = useState("");
   const [species, setSpecies] = useState<Species>("cat");
@@ -50,7 +52,7 @@ export function CharacterCreator({ onComplete }: CharacterCreatorProps) {
     } else {
       const dreamAttributes = {} as Record<DreamType, number>;
       (["adventure", "horror", "fantasy", "slice_of_life", "flight", "aquatic", "cosmic", "mystery"] as DreamType[]).forEach(
-        (t) => (dreamAttributes[t] = 0)
+        (dt) => (dreamAttributes[dt] = 0)
       );
       onComplete({
         nickname,
@@ -73,6 +75,15 @@ export function CharacterCreator({ onComplete }: CharacterCreatorProps) {
     if (step > 0) setStep(step - 1);
   }
 
+  const STEP_TITLES: Record<Step, string> = {
+    nickname: t("creator.step_nickname_title"),
+    species: t("creator.step_species_title"),
+    expression: t("creator.step_expression_title"),
+    hair: t("creator.step_hair_title"),
+    color: t("creator.step_color_title"),
+    personality: t("creator.step_personality_title"),
+  };
+
   return (
     <div className="min-h-screen flex flex-col items-center justify-center px-4 py-8">
       {/* Progress bar */}
@@ -89,7 +100,7 @@ export function CharacterCreator({ onComplete }: CharacterCreatorProps) {
           ))}
         </div>
         <p className="text-xs text-muted-foreground mt-2 text-center">
-          {step + 1} / {STEPS.length}
+          {t("creator.step_progress", { current: step + 1, total: STEPS.length })}
         </p>
       </div>
 
@@ -121,15 +132,15 @@ export function CharacterCreator({ onComplete }: CharacterCreatorProps) {
           {currentStep === "nickname" && (
             <div className="space-y-4">
               <h2 className="text-xl font-bold text-center">
-                캐릭터의 이름을 지어주세요
+                {STEP_TITLES.nickname}
               </h2>
               <p className="text-sm text-muted-foreground text-center">
-                꿈의 세계에서 불릴 이름이에요
+                {t("creator.step_nickname_desc")}
               </p>
               <Input
                 value={nickname}
                 onChange={(e) => setNickname(e.target.value)}
-                placeholder="2글자 이상 입력"
+                placeholder={t("creator.step_nickname_placeholder")}
                 className="text-center text-lg bg-white/5 border-white/10"
                 maxLength={12}
                 autoFocus
@@ -139,7 +150,7 @@ export function CharacterCreator({ onComplete }: CharacterCreatorProps) {
 
           {currentStep === "species" && (
             <div className="space-y-4">
-              <h2 className="text-xl font-bold text-center">종족을 선택하세요</h2>
+              <h2 className="text-xl font-bold text-center">{STEP_TITLES.species}</h2>
               <div className="grid grid-cols-3 gap-3">
                 {SPECIES_LIST.map((s) => (
                   <button
@@ -153,7 +164,7 @@ export function CharacterCreator({ onComplete }: CharacterCreatorProps) {
                     )}
                   >
                     <span className="text-3xl">{s.emoji}</span>
-                    <span className="text-xs font-medium">{s.name}</span>
+                    <span className="text-xs font-medium">{t(`species.${s.id}`)}</span>
                   </button>
                 ))}
               </div>
@@ -162,7 +173,7 @@ export function CharacterCreator({ onComplete }: CharacterCreatorProps) {
 
           {currentStep === "expression" && (
             <div className="space-y-4">
-              <h2 className="text-xl font-bold text-center">표정을 선택하세요</h2>
+              <h2 className="text-xl font-bold text-center">{STEP_TITLES.expression}</h2>
               <div className="grid grid-cols-3 gap-3">
                 {EXPRESSION_LIST.map((e) => (
                   <button
@@ -175,7 +186,7 @@ export function CharacterCreator({ onComplete }: CharacterCreatorProps) {
                         : "glass hover:bg-white/8"
                     )}
                   >
-                    {e.name}
+                    {t(`expression.${e.id}`)}
                   </button>
                 ))}
               </div>
@@ -185,7 +196,7 @@ export function CharacterCreator({ onComplete }: CharacterCreatorProps) {
           {currentStep === "hair" && (
             <div className="space-y-4">
               <h2 className="text-xl font-bold text-center">
-                머리 스타일을 선택하세요
+                {STEP_TITLES.hair}
               </h2>
               <div className="grid grid-cols-4 gap-2">
                 {HAIR_LIST.map((h) => (
@@ -199,7 +210,7 @@ export function CharacterCreator({ onComplete }: CharacterCreatorProps) {
                         : "glass hover:bg-white/8"
                     )}
                   >
-                    {h.name}
+                    {t(`hair.${h.id}`)}
                   </button>
                 ))}
               </div>
@@ -208,7 +219,7 @@ export function CharacterCreator({ onComplete }: CharacterCreatorProps) {
 
           {currentStep === "color" && (
             <div className="space-y-4">
-              <h2 className="text-xl font-bold text-center">색상을 선택하세요</h2>
+              <h2 className="text-xl font-bold text-center">{STEP_TITLES.color}</h2>
               <div className="grid grid-cols-6 gap-3 justify-items-center">
                 {COLOR_PALETTE.map((c) => (
                   <button
@@ -229,9 +240,9 @@ export function CharacterCreator({ onComplete }: CharacterCreatorProps) {
 
           {currentStep === "personality" && (
             <div className="space-y-4">
-              <h2 className="text-xl font-bold text-center">성격을 선택하세요</h2>
+              <h2 className="text-xl font-bold text-center">{STEP_TITLES.personality}</h2>
               <p className="text-xs text-muted-foreground text-center">
-                모험의 선택지가 성격에 따라 달라져요
+                {t("creator.step_personality_desc")}
               </p>
               <div className="grid grid-cols-2 gap-3">
                 {PERSONALITY_LIST.map((p) => (
@@ -246,9 +257,9 @@ export function CharacterCreator({ onComplete }: CharacterCreatorProps) {
                     )}
                   >
                     <span className="text-2xl">{p.icon}</span>
-                    <span className="text-sm font-bold">{p.name}</span>
+                    <span className="text-sm font-bold">{t(`personality.${p.id}_name`)}</span>
                     <span className="text-[10px] text-muted-foreground text-center leading-tight">
-                      {p.desc}
+                      {t(`personality.${p.id}_desc`)}
                     </span>
                   </button>
                 ))}
@@ -268,7 +279,7 @@ export function CharacterCreator({ onComplete }: CharacterCreatorProps) {
             className="flex-1"
           >
             <ChevronLeft className="w-4 h-4 mr-1" />
-            이전
+            {t("creator.prev")}
           </Button>
         )}
         <Button
@@ -283,11 +294,11 @@ export function CharacterCreator({ onComplete }: CharacterCreatorProps) {
           {step === STEPS.length - 1 ? (
             <>
               <Sparkles className="w-4 h-4 mr-1" />
-              완성!
+              {t("creator.finish")}
             </>
           ) : (
             <>
-              다음
+              {t("creator.next")}
               <ChevronRight className="w-4 h-4 ml-1" />
             </>
           )}
