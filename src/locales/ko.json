@@ -104,7 +104,12 @@
     "fragment": "파편",
     "new_title": "새 칭호",
     "new_card": "꿈 도감에 새 카드가 추가되었어요!",
-    "go_home": "홈으로 돌아가기"
+    "go_home": "홈으로 돌아가기",
+    "draw_scene": "이 장면 그려보기",
+    "generating_image": "장면을 그리는 중...",
+    "image_error": "이미지 생성에 실패했습니다",
+    "scene_image_alt": "AI가 그린 장면 이미지",
+    "image_unavailable": "이미지 생성을 사용할 수 없습니다"
   },
   "profile": {
     "title": "내 캐릭터",

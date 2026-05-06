@@ -3,7 +3,7 @@
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, Trophy, Star, Gift, Play, Eye } from "lucide-react";
+import { ArrowLeft, Trophy, Star, Gift, Play, Eye, Paintbrush, Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -54,6 +54,11 @@ export default function AdventurePage() {
   const [pendingRewards, setPendingRewards] = useState(false);
   const textRef = useRef<HTMLDivElement>(null);
 
+  // --- Image generation state ---
+  const [sceneImageUrl, setSceneImageUrl] = useState<string | null>(null);
+  const [isGeneratingImage, setIsGeneratingImage] = useState(false);
+  const [imageError, setImageError] = useState<string | null>(null);
+
   // --- Replay mode state ---
   const [replayScenes, setReplayScenes] = useState<AdventureScene[]>([]);
   const [replayChoices, setReplayChoices] = useState<string[]>([]);
@@ -91,6 +96,9 @@ export default function AdventurePage() {
 
     setDisplayedText("");
     setIsTyping(true);
+    setSceneImageUrl(null);
+    setImageError(null);
+    setIsGeneratingImage(false);
 
     let i = 0;
     const text = scene.text;
@@ -224,6 +232,37 @@ export default function AdventurePage() {
     setIsTyping(false);
   }
 
+  async function handleGenerateImage() {
+    if (isGeneratingImage || !currentScene || !analysis) return;
+    setIsGeneratingImage(true);
+    setImageError(null);
+
+    try {
+      const res = await fetch("/api/generate-image", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          sceneText: currentScene.text,
+          dreamAnalysis: {
+            dreamType: analysis.dreamType,
+            worldSeed: analysis.worldSeed,
+            keywords: analysis.keywords,
+            emotions: analysis.emotions,
+          },
+          language: i18n.language,
+        }),
+      });
+
+      if (!res.ok) throw new Error("Failed to generate image");
+      const data = await res.json();
+      setSceneImageUrl(data.imageUrl);
+    } catch {
+      setImageError(t("adventure.image_error"));
+    } finally {
+      setIsGeneratingImage(false);
+    }
+  }
+
   const replayProgress =
     replayScenes.length > 0
       ? ((replaySceneIdx + 1) / replayScenes.length) * 100
@@ -272,6 +311,45 @@ export default function AdventurePage() {
         />
       </div>
 
+      {/* Scene Image — loading shimmer */}
+      {isGeneratingImage && !sceneImageUrl && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="relative px-4 pb-3"
+        >
+          <div className="glass rounded-2xl overflow-hidden aspect-square flex items-center justify-center">
+            <div className="shimmer absolute inset-0" />
+            <div className="relative flex flex-col items-center gap-2">
+              <Paintbrush className="w-6 h-6 text-dream-purple animate-pulse" />
+              <p className="text-xs text-muted-foreground">
+                {t("adventure.generating_image")}
+              </p>
+            </div>
+          </div>
+        </motion.div>
+      )}
+
+      {/* Scene Image — generated result */}
+      <AnimatePresence>
+        {sceneImageUrl && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0 }}
+            className="relative px-4 pb-3"
+          >
+            <div className="glass rounded-2xl overflow-hidden dream-card-glow">
+              <img
+                src={sceneImageUrl}
+                alt={t("adventure.scene_image_alt")}
+                className="w-full aspect-square object-cover rounded-2xl"
+              />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Story Text */}
       <div className="relative px-4 pb-4">
         <motion.div
@@ -289,6 +367,30 @@ export default function AdventurePage() {
           {isTyping && (
             <p className="text-[10px] text-muted-foreground mt-3 text-center">
               {t("adventure.tap_skip")}
+            </p>
+          )}
+
+          {/* Draw scene button */}
+          {!isTyping && !sceneImageUrl && !isGeneratingImage && !currentScene?.isEnding && (
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mt-3 flex justify-center"
+            >
+              <button
+                onClick={handleGenerateImage}
+                className="flex items-center gap-1.5 text-xs text-dream-purple hover:text-dream-purple/80 transition-colors"
+              >
+                <Paintbrush className="w-3.5 h-3.5" />
+                {t("adventure.draw_scene")}
+              </button>
+            </motion.div>
+          )}
+
+          {/* Image error */}
+          {imageError && (
+            <p className="text-[10px] text-destructive mt-2 text-center">
+              {imageError}
             </p>
           )}
         </motion.div>

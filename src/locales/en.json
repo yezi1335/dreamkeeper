@@ -104,7 +104,12 @@
     "fragment": "Fragment",
     "new_title": "New Title",
     "new_card": "A new card has been added to your codex!",
-    "go_home": "Return Home"
+    "go_home": "Return Home",
+    "draw_scene": "Draw this scene",
+    "generating_image": "Drawing the scene...",
+    "image_error": "Failed to generate image",
+    "scene_image_alt": "AI-generated scene image",
+    "image_unavailable": "Image generation unavailable"
   },
   "profile": {
     "title": "My Character",
