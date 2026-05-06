@@ -29,7 +29,7 @@
     "go_adventure": "Adventure",
     "dream_history": "Dream History",
     "dreams_count": "{{count}} dreams",
-    "dream_codex": "Dream Codex",
+    "dream_codex": "Dream Collection",
     "cards_collected": "{{count}} collected",
     "recent_dreams": "Recent Dreams",
     "analysis_pending_short": "Pending analysis..."
@@ -141,7 +141,7 @@
     "saved": "Saved!"
   },
   "codex": {
-    "title": "Dream Codex",
+    "title": "Dream Collection",
     "collected": "{{count}} dream cards collected",
     "all_types": "All Types",
     "all_rarity": "All Rarities",
