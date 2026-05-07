@@ -12,7 +12,7 @@ const DREAM_TYPE_STYLES: Record<string, string> = {
   mystery: "fog, hidden symbols, candlelight, enigmatic atmosphere",
 };
 
-function buildDallePrompt(
+function buildPrompt(
   sceneText: string,
   analysis: Pick<DreamAnalysis, "dreamType" | "worldSeed" | "keywords" | "emotions">
 ): string {
@@ -25,13 +25,12 @@ function buildDallePrompt(
   return [
     "No text, no words, no letters, no UI elements.",
     "Digital art, fantasy dreamscape illustration, ethereal and luminous,",
-    "dark purple and blue tones with glowing accents, glass-like transparency.",
-    `Dream world: ${analysis.worldSeed.worldType}.`,
-    `Atmosphere: ${mood}. ${typeStyle}.`,
-    `Key elements: ${elements}.`,
-    `Keywords: ${keywords}.`,
-    `Scene: ${sceneSnippet}`,
-  ].join(" ");
+    "dark purple and blue tones with glowing accents.",
+    "",
+    `[World] ${analysis.worldSeed.worldType}. Atmosphere: ${mood}. ${typeStyle}.`,
+    `Key elements: ${elements}. Keywords: ${keywords}.`,
+    `[Scene] ${sceneSnippet}`,
+  ].join("\n");
 }
 
 export async function POST(req: NextRequest) {
@@ -57,14 +56,13 @@ export async function POST(req: NextRequest) {
     const { default: OpenAI } = await import("openai");
     const client = new OpenAI({ apiKey });
 
-    const prompt = buildDallePrompt(sceneText, dreamAnalysis);
+    const prompt = buildPrompt(sceneText, dreamAnalysis);
 
     const response = await client.images.generate({
-      model: "dall-e-3",
+      model: "gpt-4o",
       prompt,
       size: "1024x1024",
-      quality: "standard",
-      style: "vivid",
+      quality: "medium",
       n: 1,
     });
 

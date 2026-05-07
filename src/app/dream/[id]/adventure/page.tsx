@@ -249,7 +249,6 @@ export default function AdventurePage() {
             keywords: analysis.keywords,
             emotions: analysis.emotions,
           },
-          language: i18n.language,
         }),
       });
 
