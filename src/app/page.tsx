@@ -95,16 +95,6 @@ export default function LandingPage() {
           <Star className="w-4 h-4 mr-2" />
           모험 시작하기
         </Button>
-
-        <p className="text-[10px] text-muted-foreground">
-          이미 계정이 있으신가요?{" "}
-          <button
-            className="text-dream-purple underline"
-            onClick={() => router.push("/onboarding")}
-          >
-            로그인
-          </button>
-        </p>
       </motion.div>
     </div>
   );
